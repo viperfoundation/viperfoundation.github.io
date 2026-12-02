@@ -1,0 +1,2 @@
+# Jekyll skips dot folders by default; Apple reads /.well-known/apple-app-site-association.
+include: [".well-known"]
