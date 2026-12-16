@@ -97,3 +97,26 @@ lb_label = aria-label="Screenshot">
 support_a = Support: questions, bugs, a missing feature — write to
 support_b = in Viper (Search → @support) or on
 link_support = >Support</a>
+# Viper Browser section
+b_h = TON Sites in one tap
+b_lead = Viper Browser opens TON Sites: websites with names like vipermessenger.ton that live on The Open Network instead of a single web host. No account, no analytics, no ads; tabs, bookmarks and history stay on your device.
+b_store = Viper Browser on the App Store
+b_src = Source code</a>
+b_platforms = For iPhone. The Mac version is in App Review and will come under the same App Store link.
+b_privacy = >Privacy policy</a>
+b_mac_title = A small Mac desktop with Viper Messenger and Viper Browser: click the icons in the dock
+b_ios_title = A small iPhone home screen with Viper Messenger and Viper Browser: tap an icon
+b_poster = A laptop and a phone side by side, both showing Viper Browser with vipermessenger.ton open; on the laptop Viper Messenger is open behind it
+b_bar = Drag to turn. The screens are live: open the apps from the dock and the home screen. They are a recreation for this page; the real apps are on the App Store.
+b_open = Open the lid
+b_close = Close the lid
+b_alt1 = Viper Browser on iPhone showing vipermessenger.ton
+b_cap1 = vipermessenger.ton on iPhone
+b_alt2 = The Viper Browser address bar with favourites and recently visited TON Sites
+b_cap2 = Favourites and history
+b_alt3 = The Viper Browser tab grid with two tabs
+b_cap3 = Tabs with previews
+b_alt4 = Viper Browser on a Mac showing vipermessenger.ton
+b_cap4 = The Mac version, in App Review
+b_note = Real screens: Viper Browser 1.0 on iPhone and the Mac build.
+b_foot_src = >Viper Browser source</a>

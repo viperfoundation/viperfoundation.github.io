@@ -97,3 +97,26 @@ lb_label = aria-label="Captura de tela">
 support_a = Suporte: dúvidas, bugs, um recurso que falta — escreva para
 support_b = no Viper (Buscar → @support) ou no
 link_support = >Suporte</a>
+# Viper Browser section
+b_h = Sites TON com um toque
+b_lead = O Viper Browser abre sites TON: sites com nomes como vipermessenger.ton que vivem na The Open Network em vez de um único servidor. Sem conta, sem análises, sem anúncios; abas, favoritos e histórico ficam no seu dispositivo.
+b_store = Viper Browser na App Store
+b_src = Código-fonte</a>
+b_platforms = Para iPhone. A versão para Mac está no App Review e virá pelo mesmo link da App Store.
+b_privacy = >Política de privacidade</a>
+b_mac_title = Uma pequena mesa de Mac com Viper Messenger e Viper Browser: clique nos ícones do Dock
+b_ios_title = Uma pequena tela de início de iPhone com Viper Messenger e Viper Browser: toque em um ícone
+b_poster = Um notebook e um celular lado a lado, ambos com o Viper Browser mostrando vipermessenger.ton; no notebook, o Viper Messenger está aberto atrás
+b_bar = Arraste para girar. As telas funcionam: abra os apps pelo Dock e pela tela de início. São uma recriação para esta página; os apps reais estão na App Store.
+b_open = Abrir a tampa
+b_close = Fechar a tampa
+b_alt1 = Viper Browser no iPhone mostrando vipermessenger.ton
+b_cap1 = vipermessenger.ton no iPhone
+b_alt2 = A barra de endereços do Viper Browser com favoritos e sites TON visitados recentemente
+b_cap2 = Favoritos e histórico
+b_alt3 = A grade de abas do Viper Browser com duas abas
+b_cap3 = Abas com prévias
+b_alt4 = Viper Browser em um Mac mostrando vipermessenger.ton
+b_cap4 = A versão para Mac, no App Review
+b_note = Telas reais: Viper Browser 1.0 no iPhone e a versão para Mac.
+b_foot_src = >Código-fonte do Viper Browser</a>

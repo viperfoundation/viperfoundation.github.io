@@ -64,6 +64,7 @@ def page(template, en, t, folder, code):
         for attr in ('src="', 'href="', 'data-lottie="'):
             for d in ("img/", "lotties/", "js/"):
                 html = html.replace(attr + d, attr + up + d)
+    html = html.replace('"three": "./js/', '"three": "%sjs/' % (up or "./"))  # import map (js/devices3d.js resolves the rest itself)
     html = html.replace("apps.apple.com/us/app/", "apps.apple.com/%s/app/" % STOREFRONT[folder])
     if folder in FRAMED_SHOTS:
         g = '<figure><div class="phone"><img loading="lazy" src="../img/'

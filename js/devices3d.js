@@ -1,0 +1,176 @@
+// Viper Browser showcase: a laptop and a phone (Blender models, 3d/devices.glb) with live pages on their screens.
+// The screens are real DOM (iframes of 3d/os/mac.html and 3d/os/iphone.html) placed with CSS3DRenderer behind a
+// transparent WebGL canvas; the screen meshes punch holes in the canvas so the pages show through and take clicks.
+// Loads only when the stage nears the viewport; reduced motion or no WebGL keeps the static poster image.
+const stage = document.getElementById("d3");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const gl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
+
+if (stage && !still && gl && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); start().catch((err) => console.warn("3D showcase:", err)); } }, { rootMargin: "300px" });
+  io.observe(stage);
+}
+
+async function start() {
+  const THREE = await import("three");
+  const { GLTFLoader } = await import("./three-0.187.0/examples/jsm/loaders/GLTFLoader.js");
+  const { CSS3DRenderer, CSS3DObject } = await import("./three-0.187.0/examples/jsm/renderers/CSS3DRenderer.js");
+  const { RoomEnvironment } = await import("./three-0.187.0/examples/jsm/environments/RoomEnvironment.js");
+  const here = (p) => new URL(p, import.meta.url).href;
+  const lang = (document.documentElement.lang || "en").slice(0, 2);
+  const gltf = await new GLTFLoader().loadAsync(here("../3d/devices.glb"));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 10, 5000);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.setClearColor(0x000000, 0);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+  sun.position.set(300, 800, 600);
+  scene.add(sun);
+  const css = new CSS3DRenderer();
+  css.domElement.className = "d3-css";
+  stage.append(css.domElement, renderer.domElement);
+
+  // Models are in metres; scale to millimetres so CSS3D works with sane pixel numbers.
+  const world = new THREE.Group();
+  world.scale.setScalar(1000);
+  world.add(gltf.scene);
+  scene.add(world);
+  const node = (n) => gltf.scene.getObjectByName(n);
+  const hinge = node("LidHinge"), laptop = node("Laptop"), phone = node("Phone");
+
+  // Soft contact shadow under both devices.
+  const sc = document.createElement("canvas"); sc.width = sc.height = 128;
+  const g = sc.getContext("2d"), rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  rg.addColorStop(0, "rgba(0,0,0,.45)"); rg.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0.05, -0.0005, 0.01);
+  gltf.scene.add(shadow);
+
+  // A screen: hole in the WebGL canvas + a CSS3D page of w x h CSS px on the same plane.
+  const hole = new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: THREE.NoBlending });
+  function screen(name, url, w, h, title) {
+    const mesh = node(name);
+    mesh.material = hole;
+    mesh.geometry.computeBoundingBox();
+    const b = mesh.geometry.boundingBox, c = b.getCenter(new THREE.Vector3());
+    const box = document.createElement("div");
+    box.className = "d3-screen";
+    box.style.width = w + "px"; box.style.height = h + "px";
+    const f = document.createElement("iframe");
+    f.title = title; f.width = w; f.height = h; f.loading = "lazy";
+    box.append(f);
+    const o = new CSS3DObject(box);
+    o.position.set(c.x, c.y, b.max.z + 0.00002);
+    o.scale.setScalar((b.max.x - b.min.x) / w);
+    mesh.add(o);
+    return { box, f, url, on: false };
+  }
+  const mac = screen("Screen", here("../3d/os/mac.html?lang=" + lang), 1440, 900, stage.dataset.macTitle || "Mini macOS demo");
+  const ios = screen("PhoneScreen", here("../3d/os/iphone.html?lang=" + lang), 390, 844, stage.dataset.iphoneTitle || "Mini iOS demo");
+  function boot(s, on) {
+    if (on && !s.f.src) s.f.src = s.url;
+    s.on = on;
+    s.box.classList.toggle("on", on);
+  }
+  // Demo once each OS reports ready: open Viper Messenger, then Viper Browser (the pages animate the windows).
+  addEventListener("message", (e) => {
+    const s = e.source === mac.f.contentWindow ? mac : e.source === ios.f.contentWindow ? ios : null;
+    if (!s || !e.data || e.data.type !== "os-ready" || s.demo) return;
+    s.demo = true;
+    const send = (app) => s.f.contentWindow.postMessage({ type: "open", app }, "*");
+    setTimeout(() => send("messenger"), 900);
+    setTimeout(() => send("browser"), 3600);
+  });
+
+  // Lid: 0 closed .. 1 open (110 degrees). Opens once the stage is well in view; a click on the laptop or the button toggles it.
+  const OPEN = -THREE.MathUtils.degToRad(110);
+  let lid = 0, lidTo = 0, yaw = 0, pitch = 0, yawTo = 0, pitchTo = 0;
+  const btn = stage.parentElement.querySelector(".d3-lid");
+  function setLid(open) {
+    lidTo = open ? 1 : 0;
+    if (!open) boot(mac, false);
+    if (btn) { btn.textContent = open ? btn.dataset.close : btn.dataset.open; btn.setAttribute("aria-pressed", open); }
+  }
+  if (btn) { btn.hidden = false; btn.addEventListener("click", () => setLid(!lidTo)); }
+  new IntersectionObserver((e) => { if (e[0].isIntersecting && !lidTo && !stage.dataset.done) { stage.dataset.done = 1; setLid(true); setTimeout(() => boot(ios, true), 600); } }, { threshold: 0.3 }).observe(stage);
+
+  // Drag (outside the screens) turns the pair a little; a click without a drag on the laptop toggles the lid.
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let x0 = null, y0 = 0, yaw0 = 0, pitch0 = 0, moved = false;
+  stage.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; yaw0 = yawTo; pitch0 = pitchTo; moved = false; });
+  addEventListener("pointermove", (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+    if (moved && e.pointerType !== "touch") { stage.classList.add("drag"); yawTo = THREE.MathUtils.clamp(yaw0 + dx * 0.004, -0.6, 0.6); pitchTo = THREE.MathUtils.clamp(pitch0 + dy * 0.003, -0.15, 0.3); }
+    if (moved && e.pointerType === "touch") yawTo = THREE.MathUtils.clamp(yaw0 + dx * 0.005, -0.6, 0.6);
+  });
+  addEventListener("pointerup", (e) => {
+    if (x0 === null) return;
+    x0 = null; stage.classList.remove("drag");
+    if (moved) return;
+    const r = stage.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObject(laptop, true)[0];
+    if (hit) setLid(!lidTo);
+  });
+
+  // Narrow stages: the phone stands in front of the laptop's right corner instead of beside it.
+  const phoneWide = phone.position.clone(), phoneNarrow = new THREE.Vector3(0.165, phone.position.y, 0.115);
+  const pivot = new THREE.Group();
+  scene.remove(world); pivot.add(world); scene.add(pivot);
+  const box = new THREE.Box3(), centre = new THREE.Vector3(), dir = new THREE.Vector3(0.1, 0.32, 1).normalize();
+  // Fit: measure the pair with the lid open, turn around its centre, and move the camera back until every
+  // corner of its box is inside the view (with a small margin).
+  function fit() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h); css.setSize(w, h);
+    camera.aspect = w / h;
+    phone.position.copy(w / h < 1.5 ? phoneNarrow : phoneWide);
+    const save = hinge.rotation.x, rot = pivot.rotation.clone();
+    hinge.rotation.x = OPEN; pivot.rotation.set(0, 0, 0); pivot.position.set(0, 0, 0); world.position.set(0, 0, 0);
+    scene.updateMatrixWorld(true);
+    box.setFromObject(laptop).union(new THREE.Box3().setFromObject(phone)).getCenter(centre);  // not the shadow
+    hinge.rotation.x = save; pivot.rotation.copy(rot);
+    pivot.position.copy(centre); world.position.copy(centre).negate();
+    camera.position.copy(dir); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+    const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), th = tv * camera.aspect;
+    const inv = camera.matrixWorldInverse.clone().setPosition(0, 0, 0);
+    let d = 0;
+    for (let i = 0; i < 8; i++) {
+      const v = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(centre).applyMatrix4(inv);
+      d = Math.max(d, v.z + Math.abs(v.x) / th, v.z + Math.abs(v.y) / tv);
+    }
+    camera.position.copy(centre).addScaledVector(dir, d * 1.06);
+    camera.lookAt(centre);
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(fit).observe(stage);
+  fit();
+
+  let visible = true, running = false, last = 0;
+  const kick = () => { if (visible && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; kick(); }).observe(stage);
+  function frame(now) {
+    if (!visible) { running = false; return; }
+    const k = 1 - Math.exp(-(now - last) / 160); last = now;
+    lid += (lidTo - lid) * Math.min(1, k * 0.55);
+    yaw += (yawTo - yaw) * k; pitch += (pitchTo - pitch) * k;
+    const e = lid < 0.5 ? 2 * lid * lid : 1 - Math.pow(-2 * lid + 2, 2) / 2;  // ease in-out
+    hinge.rotation.x = OPEN * e;
+    if (lidTo && lid > 0.9 && !mac.on) boot(mac, true);
+    pivot.rotation.set(pitch, yaw, 0);
+    renderer.render(scene, camera);
+    css.render(scene, camera);
+    if (!stage.classList.contains("live")) stage.classList.add("live");
+    requestAnimationFrame(frame);
+  }
+  kick();
+}

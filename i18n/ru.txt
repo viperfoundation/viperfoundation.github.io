@@ -97,3 +97,26 @@ lb_label = aria-label="Скриншот">
 support_a = Поддержка: вопросы, баги, не хватает функции — напишите
 support_b = в Viper (Поиск → @support) или в
 link_support = >Поддержка</a>
+# Viper Browser section
+b_h = Сайты TON в одно касание
+b_lead = Viper Browser открывает сайты TON: сайты с адресами вроде vipermessenger.ton, которые живут в The Open Network, а не на одном хостинге. Без аккаунта, без аналитики и рекламы; вкладки, закладки и история остаются на вашем устройстве.
+b_store = Viper Browser в App Store
+b_src = Исходный код</a>
+b_platforms = Для iPhone. Версия для Mac проходит App Review и появится по той же ссылке в App Store.
+b_privacy = >Политика конфиденциальности</a>
+b_mac_title = Маленький рабочий стол Mac с Viper Messenger и Viper Browser: нажмите на значки в Dock
+b_ios_title = Маленький экран «Домой» iPhone с Viper Messenger и Viper Browser: коснитесь значка
+b_poster = Ноутбук и телефон рядом, на обоих Viper Browser с открытым vipermessenger.ton; на ноутбуке за ним открыт Viper Messenger
+b_bar = Потяните, чтобы повернуть. Экраны живые: откройте приложения из Dock и с экрана «Домой». Это воссоздание для этой страницы; настоящие приложения — в App Store.
+b_open = Открыть крышку
+b_close = Закрыть крышку
+b_alt1 = Viper Browser на iPhone открыл vipermessenger.ton
+b_cap1 = vipermessenger.ton на iPhone
+b_alt2 = Адресная строка Viper Browser с избранным и недавно открытыми сайтами TON
+b_cap2 = Избранное и история
+b_alt3 = Вкладки Viper Browser сеткой: две вкладки
+b_cap3 = Вкладки с превью
+b_alt4 = Viper Browser на Mac открыл vipermessenger.ton
+b_cap4 = Версия для Mac, на App Review
+b_note = Настоящие экраны: Viper Browser 1.0 на iPhone и сборка для Mac.
+b_foot_src = >Исходный код Viper Browser</a>
