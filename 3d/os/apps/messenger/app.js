@@ -1,50 +1,13 @@
 /* Viper Messenger, interactive demo for the 3D showcase. Demo data only, no network.
-   ?form=mac|iphone  ?lang=en|ru  ?tab=chats|contacts|profile|ai  ?chat=<id> */
+   ?form=mac|iphone  ?lang=en|ru|uk|es|pt-br  ?tab=chats|contacts|profile|ai  ?chat=<id> */
 (() => {
 'use strict';
 const Q = new URLSearchParams(location.search);
 const FORM = Q.get('form') === 'mac' || (Q.get('form') !== 'iphone' && innerWidth > 600) ? 'mac' : 'iphone';
-const RU = (Q.get('lang') || '').toLowerCase().startsWith('ru');
 const MAC = FORM === 'mac';
-document.documentElement.lang = RU ? 'ru' : 'en';
 
-// UI strings: ru values from Viper/Localizable.xcstrings and the app's ru screenshots;
-// the few marked * are not in the catalog (UIKit menu, invented demo lines).
-const RUS = {
-  'Chats':'Чаты','Contacts':'Контакты','Profile':'Профиль','AI Chat':'ИИ-чат','Search':'Поиск',
-  'Saved Messages':'Избранное','Message':'Написать','Settings':'Настройки','Subscribe':'Подписаться',
-  'Anonymity, invisibility, 2 GB files, media backup':'Анонимность, невидимость, файлы до 2 ГБ, копия медиа',
-  'Subscription unlocks anonymity, invisibility, 2 GB file transfers and media backup.':'Подписка открывает анонимность, невидимость, передачу файлов до 2 ГБ и копию медиа.',
-  'Appearance':'Оформление','Connectivity':'Связь','Privacy':'Приватность','Subscription':'Подписка',
-  'Security and Data':'Безопасность и данные','Help':'Помощь','Advanced':'Дополнительно',
-  'online':'в сети','direct':'напрямую','via relay':'через релей','via Bluetooth':'по Bluetooth',
-  'last seen recently':'был(а) недавно','typing…':'печатает…','Route':'Маршрут','Done':'Готово',
-  'Reply':'Ответить','Copy':'Копировать','Forward':'Переслать','Delete':'Удалить','Copied':'Скопировано',
-  'AI can make mistakes. Check important details.':'AI может ошибаться. Проверяйте важное.',
-  'Sources:':'Источники:','Nickname':'Никнейм','Public Key':'Публичный ключ','Username':'Имя пользователя',
-  'Accounts':'Аккаунты','Encrypted Notes':'Зашифрованные заметки','Reputation':'Репутация','Established':'Надёжный',
-  'Save':'Сохранить','Shared Files':'Общие файлы',
-  'Your name and photo are public: anyone who has your key can see them.':'Ваше имя и фото публичны: их видит любой, у кого есть ваш ключ.',
-  'Share files from your profile so other users can download them.':'Делитесь файлами в профиле, чтобы другие могли их скачать.',
-  'Auto':'Авто','Follows Settings: Direct P2P first.':'По настройкам: Сначала прямой P2P.',
-  'Use Bluetooth for this person':'Bluetooth для этого человека',
-  'Nearby — Connect asks them; it starts once they allow it.':'Рядом — «Подключить» отправит запрос; связь начнётся, когда человек разрешит.',
-  'Relay only (stop Bluetooth for this person)':'Только релей, без Bluetooth',
-  'Bluetooth and direct links stop carrying your messages to them. Their phone may still reach you over Bluetooth.':'Bluetooth и прямая связь больше не несут ваши сообщения этому человеку. Его телефон всё ещё может писать вам по Bluetooth.',
-  'Links':'Соединения','Direct P2P':'Прямой P2P','Connected':'Подключено','Not connected':'Не подключено',
-  'Disconnect':'Отключить','Connect':'Подключить','Nearby, not linked':'Рядом, не подключён','Linked':'Подключён','Not nearby':'Не рядом',
-  'For':'На','Next message: ':'Следующее сообщение: ',
-  'Over the direct link: the relay sees nothing.':'По прямой связи: relay ничего не видит.',
-  'Over Bluetooth: no internet needed.':'По Bluetooth: интернет не нужен.',          // *
-  'Through the relay: it only sees ciphertext.':'Через релей: он видит только шифротекст.', // *
-  'Default for all chats: Direct P2P first. Change it in Profile → Settings → Connectivity.':'По умолчанию для всех чатов: Сначала прямой P2P. Изменить можно в Профиль → Настройки → Связь.',
-  'Yesterday':'Вчера','Mon':'Пн','Select a chat':'Выберите чат','You':'Вы','Reactions':'Реакции',
-  'Demo: purchases are off here':'Демо: покупки здесь отключены', // *
-  'Ask about Viper':'Спросите о Viper', // *
-  'Your keys':'Ваши ключи','About Viper':'О Viper','Message marks':'Отметки сообщений'
-};
-const t = s => RU ? (RUS[s] || s) : s;
-const L = (en, ru) => RU ? ru : en;
+// UI strings and demo lines are translated in i18n.js (keys = the English text below).
+const t = I18N.t;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---- icons: inline SVG drawn after the SF Symbols the app uses ----
@@ -97,46 +60,46 @@ const I = (n, s = 22, sw = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 2
 
 // ---- demo data (invented people, no real keys) ----
 // route: 'direct' (P2P, green frame) | 'bt' (Bluetooth, blue frame) | 'relay' (no frame)
-// m: [out?, en, ru, minuteOfDay, state('read'|'sent'|'clock'), route]
-const M = (o, en, ru, min, st, r) => ({id: ++uid, out: o, text: L(en, ru), min, st: st || 'read', route: r || 'relay'});
+// m: [out?, en (translated in i18n.js), minuteOfDay, state('read'|'sent'|'clock'), route]
+const M = (o, en, min, st, r) => ({id: ++uid, out: o, text: t(en), min, st: st || 'read', route: r || 'relay'});
 let uid = 0;
 const chats = [
   {id:'alice', name:'Alice', online:true, route:'direct', unread:0,
-   replies:[['Got it, over the direct link 👌','Принято, по прямой связи 👌'],['Nice, no server in between.','Отлично, без сервера посередине.'],['The green frame means P2P, right?','Зелёная рамка значит P2P, да?']],
-   msgs:[M(1,'Yes, the account is a key. Sending you mine.','Да, аккаунт — это ключ. Отправляю тебе свой.',526),
-     M(0,'Hi! Added you by your key, no phone number needed 🙂','Привет! Добавила тебя по ключу, без номера телефона 🙂',536),
-     M(1,'Great. Everything is encrypted on the device; the server only sees ciphertext.','Отлично. Всё шифруется на устройстве; сервер видит только шифротекст.',538),
-     M(0,'What if the relay is down?','А если релей недоступен?',547),
-     M(1,'We can go direct: ⚡ → Connect, and messages travel P2P.','Можно напрямую: ⚡ → Подключить, и сообщения идут P2P.',548),
-     M(0,'Connected. I see a green frame around the messages.','Подключилась. Вижу зелёную рамку вокруг сообщений.',566,0,'direct'),
-     M(1,'That is the direct link, no server in between.','Это прямая связь, без сервера посередине.',567,0,'direct'),
-     M(0,"I'll drop the mockups here 👍",'Скину макеты сюда 👍',576,0,'direct')]},
+   replies:['Got it, over the direct link 👌','Nice, no server in between.','The green frame means P2P, right?'],
+   msgs:[M(1,'Yes, the account is a key. Sending you mine.',526),
+     M(0,'Hi! Added you by your key, no phone number needed 🙂',536),
+     M(1,'Great. Everything is encrypted on the device; the server only sees ciphertext.',538),
+     M(0,'What if the relay is down?',547),
+     M(1,'We can go direct: ⚡ → Connect, and messages travel P2P.',548),
+     M(0,'Connected. I see a green frame around the messages.',566,0,'direct'),
+     M(1,'That is the direct link, no server in between.',567,0,'direct'),
+     M(0,"I'll drop the mockups here 👍",576,0,'direct')]},
   {id:'ton', name:'TON Dev Chat', online:true, route:'relay', unread:3,
-   replies:[['Build 214 is green on testnet.','Сборка 214 зелёная в тестнете.'],['Merged, thanks!','Смёрджено, спасибо!']],
-   msgs:[M(1,'Pushed the relay config for the test node.','Залил конфиг релея для тестовой ноды.',540),
-     M(0,'Pulling it now.','Забираю.',551),
-     M(0,'Testnet node is synced 🚀','Нода в тестнете синхронизирована 🚀',558),
-     M(0,'Try the new build when you can','Попробуй новую сборку, когда сможешь',560)]},
+   replies:['Build 214 is green on testnet.','Merged, thanks!'],
+   msgs:[M(1,'Pushed the relay config for the test node.',540),
+     M(0,'Pulling it now.',551),
+     M(0,'Testnet node is synced 🚀',558),
+     M(0,'Try the new build when you can',560)]},
   {id:'bob', name:'Bob', online:true, route:'bt', dist:'~2 m', unread:1,
-   replies:[['Still here, ~2 m away 📶','Я рядом, ~2 м 📶'],['Works with no internet at all.','Работает совсем без интернета.']],
-   msgs:[M(1,'Hi Bob! No network here, writing over Bluetooth','Привет, Боб! Сети нет, пишу по Bluetooth',482,'sent','bt'),
-     M(0,'Got it! No network here, this is all over Bluetooth.','Принял! Сети нет, всё идёт по Bluetooth.',482,0,'bt')]},
+   replies:['Still here, ~2 m away 📶','Works with no internet at all.'],
+   msgs:[M(1,'Hi Bob! No network here, writing over Bluetooth',482,'sent','bt'),
+     M(0,'Got it! No network here, this is all over Bluetooth.',482,0,'bt')]},
   {id:'nora', name:'Nora', online:false, route:'relay', unread:0, day:'Yesterday',
-   replies:[['Sure, see you there!','Конечно, до встречи!']],
-   msgs:[M(0,'Are you coming to the meetup?','Придёшь на митап?',1180), M(1,'Yes, see you at the meetup','Да, увидимся на митапе',1184)]},
+   replies:['Sure, see you there!'],
+   msgs:[M(0,'Are you coming to the meetup?',1180), M(1,'Yes, see you at the meetup',1184)]},
   {id:'leo', name:'Leo', online:false, route:'relay', unread:0, day:'Mon',
-   replies:[['Thanks!','Спасибо!']],
-   msgs:[M(0,'Sent you the file 📎 slides.pdf','Отправил тебе файл 📎 slides.pdf',900)]}
+   replies:['Thanks!'],
+   msgs:[M(0,'Sent you the file 📎 slides.pdf',900)]}
 ];
 const saved = {id:'saved', name:t('Saved Messages'), saved:true, online:false, route:'relay', unread:0, replies:[],
-  msgs:[M(1,'Seed phrase is on paper, not here 🙂','Сид-фраза на бумаге, не здесь 🙂',500)]};
+  msgs:[M(1,'Seed phrase is on paper, not here 🙂',500)]};
 const all = [saved, ...chats];
 const byId = id => all.find(c => c.id === id);
 let clock = 577; // demo "now": 9:37
 const uname = {alice:'@alice', ton:'@tondev', bob:'@bob', nora:'@nora', leo:'@leo'};
 
 const fmt = (min, h24) => new Date(2026, 0, 1, Math.floor(min / 60) % 24, min % 60)
-  .toLocaleTimeString(RU ? 'ru-RU' : 'en-US', h24 ? {hour:'2-digit', minute:'2-digit', hour12:false} : {hour:'numeric', minute:'2-digit'});
+  .toLocaleTimeString(I18N.locale, h24 ? {hour:'2-digit', minute:'2-digit', hour12:false} : {hour:'numeric', minute:'2-digit'});
 const last = c => c.msgs[c.msgs.length - 1];
 const listTime = c => c.day ? t(c.day) : fmt(last(c).min, true); // ChatRowView: HH:mm today, then Yesterday, weekday
 const routeLabel = r => t(r === 'direct' ? 'direct' : r === 'bt' ? 'via Bluetooth' : 'via relay');
@@ -226,12 +189,12 @@ function headSub(c) {
   if (S.typing[c.id]) return `<small>${t('typing…')}</small>`;
   if (c.saved) return '';
   if (!c.online) return `<small class="off">${t('last seen recently')}</small>`;
-  return `<small>${c.route === 'bt' ? routeLabel('bt') + ' · ' + L(c.dist, c.dist.replace('m', 'м')) : t('online') + ' · ' + routeLabel(c.route)}</small>`;
+  return `<small>${c.route === 'bt' ? routeLabel('bt') + ' · ' + t(c.dist) : t('online') + ' · ' + routeLabel(c.route)}</small>`;
 }
 const boltIcon = c => c.route === 'direct' ? `<span style="color:var(--green)">${I('boltHFill', 24)}</span>` : I(c.route === 'bt' ? 'boltC' : 'boltH', 24);
 function renderChat(el, c) {
   el.innerHTML = `<div class="chead">
-      ${MAC ? '' : `<button class="ib" id="back" aria-label="Back">${I('chevL', 22, 2.6)}</button>`}
+      ${MAC ? '' : `<button class="ib" id="back" aria-label="${t('Back')}">${I('chevL', 22, 2.6)}</button>`}
       ${c.saved ? '' : `<button class="ib" id="route" aria-label="${t('Route')}">${boltIcon(c)}</button>`}
       <button class="ib" id="fs" aria-label="${t('Search')}">${I('search', 22, 2.4)}</button>
       <div class="who"><b>${esc(c.name)}</b><span id="sub">${headSub(c)}</span></div>
@@ -241,9 +204,9 @@ function renderChat(el, c) {
     <div class="csearch"><label class="search">${I('search', 16, 2.4)}<input id="cq" placeholder="${t('Search')}"></label></div>
     <div class="scroll" id="sc"><div class="msgs" id="msgs">${c.day ? `<div class="day">${t(c.day)}</div>` : ''}${c.msgs.map(m => msgHTML(m)).join('')}</div></div>
     <div class="replybar" id="rb"><span class="acc">${I('reply', 20)}</span><div class="q"><b></b><span></span></div><button class="ib" id="rbx">${I('x', 18)}</button></div>
-    <div class="inbar"><button class="round clip" aria-label="Attach">${I('clip', MAC ? 17 : 22)}</button>
+    <div class="inbar"><button class="round clip" aria-label="${t('Attach')}">${I('clip', MAC ? 17 : 22)}</button>
       <label class="field"><input id="in" placeholder="${t('Message')}" autocomplete="off"></label>
-      <button class="round sendb" id="send" aria-label="Send">${I('mic', MAC ? 17 : 22)}</button></div>`;
+      <button class="round sendb" id="send" aria-label="${t('Send')}">${I('mic', MAC ? 17 : 22)}</button></div>`;
   const $ = s => el.querySelector(s);
   const sc = $('#sc'), inp = $('#in'), send = $('#send');
   sc.scrollTop = 1e6;
@@ -291,8 +254,8 @@ function sendMsg(c, text, el) {
   setTimeout(() => { S.typing[c.id] = 1; setSub(c); refreshList(); }, 2100);
   setTimeout(() => {
     delete S.typing[c.id];
-    const [en, ru] = c.replies[(c.ri = (c.ri || 0) + 1) % c.replies.length];
-    const r = {id: ++uid, out: 0, text: L(en, ru), min: ++clock, st: 'read', route: c.route};
+    const en = c.replies[(c.ri = (c.ri || 0) + 1) % c.replies.length];
+    const r = {id: ++uid, out: 0, text: t(en), min: ++clock, st: 'read', route: c.route};
     c.msgs.push(r);
     const e = live();
     if (e && S.open === c.id) { addMsg(e, c, r); setSub(c); } else c.unread++;
@@ -330,7 +293,7 @@ function bindMenus(el, c) {
         if (k === 'reply') setReply(el, m);
         if (k === 'copy') { navigator.clipboard?.writeText(m.text).catch(() => {}); toast(t('Copied')); }
         if (k === 'del') { c.msgs.splice(c.msgs.indexOf(m), 1); node.remove(); refreshList(); }
-        if (k === 'fwd') toast(L('Forward: demo only', 'Пересылка: только демо'));
+        if (k === 'fwd') toast(t('Forward: demo only'));
       }
       close();
     };
@@ -395,7 +358,7 @@ function renderProfile(body) {
   body.innerHTML = `<div class="page">${MAC ? '' : `<div class="title">${t('Profile')}</div>`}<div class="scroll"><div class="prof wrap">
     <div class="pav">${I('person', MAC ? 54 : 70)}<span class="cam">${I('cam', 18)}</span></div>
     <div class="cap">${t('Nickname')}</div>
-    <div class="inp"><div class="box">${L('Demo User', 'Демо')}</div><span class="sec" style="font-weight:600">${t('Save')}</span></div>
+    <div class="inp"><div class="box">${t('Demo User')}</div><span class="sec" style="font-weight:600">${t('Save')}</span></div>
     <div class="cap low">${t('Your name and photo are public: anyone who has your key can see them.')}</div>
     <div class="cap">${t('Public Key')}</div>
     <div class="key"><span>${DEMO_KEY.slice(0, 26)}…${DEMO_KEY.slice(-20)}</span><button id="cp" class="acc">${I('copy', 18)}</button></div>
@@ -427,22 +390,17 @@ function renderSettings(body) {
 
 // ---- AI chat (on-device assistant, scripted) ----
 const AI = [
-  {k:/phone|number|email|номер|телефон|почт/i, src:[['key','Your keys'],['info','About Viper']],
-   en:'No. Viper asks for no phone number and no email. Your account is a cryptographic key, and that key is your identity.\n\n• **Sign-in**: your key, no number or email\n• **Messages**: end-to-end encrypted\n• **Files**: can go directly, P2P\n\nViper is a decentralized messenger built on TON technologies.',
-   ru:'Нет. Viper не просит ни номер телефона, ни email. Ваш аккаунт — это криптографический ключ, и этот ключ и есть ваша личность.\n\n• **Вход**: ваш ключ, без номера и email\n• **Сообщения**: сквозное шифрование\n• **Файлы**: могут идти напрямую, P2P\n\nViper — децентрализованный мессенджер на технологиях TON.'},
-  {k:/clock|check|mark|tick|час|галоч|отмет/i, src:[['checkc','Message marks'],['info','About Viper']],
-   en:'The marks show where your message is:\n\n• **Clock**: on its way, Viper keeps trying\n• **Check**: the relay or the direct link took it\n• **Filled check**: the person read it (if they send read receipts)',
-   ru:'Отметки показывают, где ваше сообщение:\n\n• **Часы**: в пути, Viper продолжает попытки\n• **Галочка**: релей или прямая связь приняли его\n• **Закрашенная галочка**: человек прочитал (если он отправляет отметки о прочтении)'},
-  {k:/bluetooth|internet|offline|nearby|интернет|рядом|сети/i, src:[['wave','Bluetooth'],['info','About Viper']],
-   en:'Yes. With no internet, Viper links to people next to you over **Bluetooth**. The chat header says "via Bluetooth" and those messages get a blue frame.',
-   ru:'Да. Без интернета Viper связывается с людьми рядом по **Bluetooth**. В шапке чата будет «по Bluetooth», а такие сообщения получают синюю рамку.'},
-  {k:/direct|p2p|relay|green|frame|напрям|релей|рамк/i, src:[['boltH','Route'],['info','About Viper']],
-   en:'Tap the bolt in a chat header and choose **Connect** under Direct P2P. While the direct link is up, messages skip the relay and get a **green frame**.',
-   ru:'Нажмите молнию в шапке чата и выберите **Подключить** у «Прямой P2P». Пока прямая связь есть, сообщения идут мимо релея и получают **зелёную рамку**.'}
+  {k:/phone|number|email|номер|телефон|почт|пошт|telefon|teléfono|número|correo/i, src:[['key','Your keys'],['info','About Viper']],
+   en:'No. Viper asks for no phone number and no email. Your account is a cryptographic key, and that key is your identity.\n\n• **Sign-in**: your key, no number or email\n• **Messages**: end-to-end encrypted\n• **Files**: can go directly, P2P\n\nViper is a decentralized messenger built on TON technologies.'},
+  {k:/clock|check|mark|tick|час|годинн|галоч|отмет|позначк|reloj|relógio|palomita|visto/i, src:[['checkc','Message marks'],['info','About Viper']],
+   en:'The marks show where your message is:\n\n• **Clock**: on its way, Viper keeps trying\n• **Check**: the relay or the direct link took it\n• **Filled check**: the person read it (if they send read receipts)'},
+  {k:/bluetooth|internet|offline|nearby|интернет|інтернет|рядом|поруч|сети|мереж|cerca|perto/i, src:[['wave','Bluetooth'],['info','About Viper']],
+   en:'Yes. With no internet, Viper links to people next to you over **Bluetooth**. The chat header says "via Bluetooth" and those messages get a blue frame.'},
+  {k:/direct|p2p|relay|relé|green|frame|напрям|релей|рамк|directo|direto|verde|marco|moldura/i, src:[['boltH','Route'],['info','About Viper']],
+   en:'Tap the bolt in a chat header and choose **Connect** under Direct P2P. While the direct link is up, messages skip the relay and get a **green frame**.'}
 ];
 const AI_DEF = {src:[['info','About Viper']],
-  en:'Viper Messenger is a private, decentralized messenger built on TON technologies. No phone number or email: your account is a key. Messages are end-to-end encrypted and can travel through a relay, directly P2P, or over Bluetooth.\n\nI run on this device, so this chat never leaves it.',
-  ru:'Viper Messenger — приватный децентрализованный мессенджер на технологиях TON. Без номера и email: аккаунт — это ключ. Сообщения шифруются сквозным шифрованием и идут через релей, напрямую P2P или по Bluetooth.\n\nЯ работаю на этом устройстве, поэтому этот чат никуда не уходит.'};
+  en:'Viper Messenger is a private, decentralized messenger built on TON technologies. No phone number or email: your account is a key. Messages are end-to-end encrypted and can travel through a relay, directly P2P, or over Bluetooth.\n\nI run on this device, so this chat never leaves it.'};
 const aiLog = [];
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 function aiAnswerHTML(a, text) {
@@ -451,7 +409,7 @@ function aiAnswerHTML(a, text) {
 }
 function renderAI(body) {
   if (MAC) { const mm = document.getElementById('aimore'); if (mm) mm.style.display = 'grid'; }
-  const sugg = [L('Do I need a phone number for Viper?', 'Нужен ли номер телефона для Viper?'), L('What do the clock and the check mean?', 'Что значат часики и галочка?'), L('Can I chat with no internet?', 'Можно ли общаться без интернета?')];
+  const sugg = [t('Do I need a phone number for Viper?'), t('What do the clock and the check mean?'), t('Can I chat with no internet?')];
   body.innerHTML = `<div class="page ai">${MAC ? '' : `<div class="title">${t('AI Chat')}<button class="ib" style="position:absolute;right:10px;top:4px">${I('more', 30, 1.5)}</button></div>`}
     <div class="scroll" id="sc"><div class="msgs wrap" id="msgs" style="max-width:${MAC ? 'none' : '100%'}">${aiLog.length ? aiLog.join('') :
       `<div class="sugg">${t('Ask about Viper')}${sugg.map(s => `<button data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}</div></div>
@@ -466,7 +424,7 @@ function renderAI(body) {
     aiLog.push(u); box.insertAdjacentHTML('beforeend', u);
     box.insertAdjacentHTML('beforeend', `<div class="m in" id="think"><div class="b dots"><span></span><span></span><span></span></div></div>`);
     sc.scrollTo({top: 1e6, behavior: 'smooth'});
-    const a = AI.find(x => x.k.test(q)) || AI_DEF, full = RU ? a.ru : a.en;
+    const a = AI.find(x => x.k.test(q)) || AI_DEF, full = t(a.en);
     setTimeout(() => {
       const th = body.querySelector('#think'); if (!th) { S.aiBusy = false; aiLog.push(aiAnswerHTML(a, full)); return; }
       th.outerHTML = `<div class="m in" id="ans"><div class="b"></div></div>`;

@@ -266,8 +266,12 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
   <div id="dlg"><div class="box"><h3 id="dT"></h3><p id="dM"></p><div class="btns" id="dB"></div></div></div>
   <div id="toast"></div>
 </div>
+<script src="../../i18n.js"></script>
+<script src="i18n.js"></script>
 <script>
 'use strict';
+const T = I18N.t; // not t: in this file t is a tab
+I18N.tr(document.body);
 const Q = new URLSearchParams(location.search);
 const FORM = Q.get('form') === 'mac' ? 'mac' : 'iphone';
 document.body.className = 'form-' + FORM;
@@ -312,7 +316,8 @@ const SITES = {
 };
 function fileFor(u) {
   const p = parse(u); const key = p.hostname.toLowerCase() + p.pathname;
-  return (SITES[key] || SITES[key + '/'] || 'pages/notfound.html?host=' + encodeURIComponent(display(u))) + p.hash;
+  const f = SITES[key] || SITES[key + '/'] || 'pages/notfound.html?host=' + encodeURIComponent(display(u));
+  return f + (I18N.q ? (f.includes('?') ? I18N.q : '?' + I18N.q.slice(1)) : '') + p.hash;
 }
 
 // ---- state (mirrors Browser.swift) ----
@@ -323,7 +328,7 @@ const favourites = [
 const S = { tabs: [], sel: null, bookmarks: [], history: [], ready: false, editing: false };
 const ago = m => Date.now() - m * 60000;
 S.history = [
-  { url: 'http://vipermessenger.ton/blog/', title: 'Viper Blog', date: ago(42) },
+  { url: 'http://vipermessenger.ton/blog/', title: T('Viper Blog'), date: ago(42) },
   { url: 'http://utils.ton/', title: 'utils.ton', date: ago(55) },
 ];
 let nextId = 1;
@@ -396,8 +401,8 @@ function visited(u, title) {
 const isBm = u => S.bookmarks.some(b => b.url === u);
 function toggleBm(t) {
   if (!t.url) return;
-  if (isBm(t.url)) { S.bookmarks = S.bookmarks.filter(b => b.url !== t.url); toast('Bookmark removed'); }
-  else { S.bookmarks.unshift({ url: t.url, title: t.title }); toast('Bookmark added'); }
+  if (isBm(t.url)) { S.bookmarks = S.bookmarks.filter(b => b.url !== t.url); toast(T('Bookmark removed')); }
+  else { S.bookmarks.unshift({ url: t.url, title: t.title }); toast(T('Bookmark added')); }
   render();
 }
 
@@ -406,10 +411,10 @@ function siteRow(s, ic, extra = '') {
   return `<button class="row" data-url="${esc(s.url)}"><span class="ic">${icon(ic)}</span><span class="tx"><div class="t">${esc(s.title)}</div><div class="s">${esc(display(s.url))}</div></span>${extra}</button>`;
 }
 function renderStart() {
-  let h = `<div class="sh">Favourites</div><div class="group">${favourites.map(s => siteRow(s, 'star')).join('')}</div>`;
-  if (S.bookmarks.length) h += `<div class="sh">Bookmarks</div><div class="group">${S.bookmarks.map(s => siteRow(s, 'book')).join('')}</div>`;
-  if (S.history.length) h += `<div class="sh">Recently Visited</div><div class="group">${S.history.slice(0, 8).map(s => siteRow(s, 'clock')).join('')}</div>`;
-  h += `<div class="note">Type a TON Site name such as vipermessenger.ton. Pages load straight from the TON network, with no central server in between.</div>`;
+  let h = `<div class="sh">${T('Favourites')}</div><div class="group">${favourites.map(s => siteRow(s, 'star')).join('')}</div>`;
+  if (S.bookmarks.length) h += `<div class="sh">${T('Bookmarks')}</div><div class="group">${S.bookmarks.map(s => siteRow(s, 'book')).join('')}</div>`;
+  if (S.history.length) h += `<div class="sh">${T('Recently Visited')}</div><div class="group">${S.history.slice(0, 8).map(s => siteRow(s, 'clock')).join('')}</div>`;
+  h += `<div class="note">${T('Type a TON Site name such as vipermessenger.ton. Pages load straight from the TON network, with no central server in between.')}</div>`;
   $('start').innerHTML = h;
 }
 function render() {
@@ -419,7 +424,7 @@ function render() {
   if (!S.editing) $('addr').value = t && t.url ? display(t.url) : '';
   $('clear').classList.toggle('on', !!$('addr').value);
   $('reload').innerHTML = icon(t && t.loading ? 'x' : 'reload', FORM === 'mac' ? 14 : 18);
-  $('reload').setAttribute('aria-label', t && t.loading ? 'Stop' : 'Reload');
+  $('reload').setAttribute('aria-label', t && t.loading ? T('Stop') : T('Reload'));
   $('net').innerHTML = icon(S.ready ? 'globe' : 'antenna');
   const showStart = !t || !t.url || S.editing;
   $('start').classList.toggle('on', showStart);
@@ -434,7 +439,7 @@ function render() {
   $('share').disabled = !(t && t.url);
   const n = S.tabs.length;
   $('cnt').textContent = n < 100 ? n : '∞';
-  $('tabsBtn').setAttribute('aria-label', `Tabs, ${n} open`);
+  $('tabsBtn').setAttribute('aria-label', T('Tabs, {n} open').replace('{n}', n));
   if ($('tabs').classList.contains('on')) renderTabs();
   if ($('lib').classList.contains('on')) renderLib();
 }
@@ -442,13 +447,13 @@ function render() {
 // ---- tab switcher ----
 function renderTabs() {
   const n = S.tabs.length;
-  $('tTitle').textContent = n === 1 ? '1 Tab' : n + ' Tabs';
+  $('tTitle').textContent = I18N.p({ one: T('{n} Tab'), few: T('{n} Tabs (few)'), many: T('{n} Tabs (many)'), other: T('{n} Tabs') }, n) // few/many: ru, uk;
   const g = $('grid'); g.innerHTML = '';
   S.tabs.forEach(t => {
     const c = document.createElement('div');
     c.className = 'card' + (t.id === S.sel ? ' sel' : '');
-    const name = t.title || (t.url ? display(t.url) : 'Start Page');
-    c.innerHTML = `<div class="hd"><span>${esc(t.url ? name : 'Start Page')}</span><button class="x" aria-label="Close ${esc(name)}">${icon('x')}</button></div><div class="snap"></div>`;
+    const name = t.title || (t.url ? display(t.url) : T('Start Page'));
+    c.innerHTML = `<div class="hd"><span>${esc(t.url ? name : T('Start Page'))}</span><button class="x" aria-label="${esc(T('Close') + ' ' + name)}">${icon('x')}</button></div><div class="snap"></div>`;
     const snap = c.lastElementChild;
     if (t.url && t.frame.getAttribute('src')) {
       const f = document.createElement('iframe');
@@ -459,7 +464,7 @@ function renderTabs() {
         f.style.width = w + 'px'; f.style.height = (snap.clientHeight / k) + 'px'; f.style.transform = `scale(${k})`;
       });
     } else {
-      snap.innerHTML = `<div class="sp">${icon(t.url ? 'globe' : 'tabs', 36)}<span>${t.url ? esc(display(t.url)) : 'Start Page'}</span></div>`;
+      snap.innerHTML = `<div class="sp">${icon(t.url ? 'globe' : 'tabs', 36)}<span>${t.url ? esc(display(t.url)) : T('Start Page')}</span></div>`;
     }
     c.querySelector('.x').onclick = e => { e.stopPropagation(); closeTab(t); };
     c.onclick = () => { selectTab(t); hideTabs(); };
@@ -472,9 +477,9 @@ function hideTabs() { $('tabs').classList.remove('on'); $('grid').innerHTML = ''
 // ---- menus, sheets, dialogs ----
 function menu() {
   const t = cur();
-  const items = [['New Tab', 'newtab', () => newTab()]];
-  if (t && t.url) items.push(isBm(t.url) ? ['Remove Bookmark', 'starX', () => toggleBm(t)] : ['Add Bookmark', 'starO', () => toggleBm(t)]);
-  items.push(['Bookmarks & History', 'book', () => sheet('lib')], ['About Viper Browser', 'info', () => sheet('about')]);
+  const items = [[T('New Tab'), 'newtab', () => newTab()]];
+  if (t && t.url) items.push(isBm(t.url) ? [T('Remove Bookmark'), 'starX', () => toggleBm(t)] : [T('Add Bookmark'), 'starO', () => toggleBm(t)]);
+  items.push([T('Bookmarks & History'), 'book', () => sheet('lib')], [T('About Viper Browser'), 'info', () => sheet('about')]);
   const m = $('menu');
   m.innerHTML = items.map((it, i) => `<button data-i="${i}"><span>${it[0]}</span>${icon(it[1])}</button>`).join('');
   m.querySelectorAll('button').forEach(b => b.onclick = () => { closePops(); items[+b.dataset.i][2](); });
@@ -490,28 +495,29 @@ function renderLib() {
   const L = $('libList'), F = $('libFoot');
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', +b.dataset.p === libPage));
   if (libPage === 0) {
-    L.innerHTML = S.bookmarks.length ? S.bookmarks.map(s => siteRow(s, 'book')).join('') : '<div class="empty">No bookmarks yet. Use the menu on any page to add one.</div>';
+    L.innerHTML = S.bookmarks.length ? S.bookmarks.map(s => siteRow(s, 'book')).join('') : `<div class="empty">${T('No bookmarks yet. Use the menu on any page to add one.')}</div>`;
     F.innerHTML = '';
   } else {
-    L.innerHTML = S.history.length ? S.history.map(s => siteRow(s, 'clock', `<span class="badge">${rel(s.date)}</span>`)).join('') : '<div class="empty">No history.</div>';
-    F.innerHTML = S.history.length ? '<button class="glass danger" id="clrH">Clear History</button>' : '';
-    if ($('clrH')) $('clrH').onclick = () => dialog('Clear all history?', '', [['Clear History', () => { S.history = []; render(); }, true]]);
+    L.innerHTML = S.history.length ? S.history.map(s => siteRow(s, 'clock', `<span class="badge">${rel(s.date)}</span>`)).join('') : `<div class="empty">${T('No history.')}</div>`;
+    F.innerHTML = S.history.length ? `<button class="glass danger" id="clrH">${T('Clear History')}</button>` : '';
+    if ($('clrH')) $('clrH').onclick = () => dialog(T('Clear all history?'), '', [[T('Clear History'), () => { S.history = []; render(); }, true]]);
   }
 }
-function rel(d) { const m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'now' : m < 60 ? m + ' min. ago' : Math.round(m / 60) + ' hr. ago'; }
+const RTF = new Intl.RelativeTimeFormat(I18N.locale, { style: 'short' });
+function rel(d) { const m = Math.round((Date.now() - d) / 60000); return m < 1 ? T('now') : m < 60 ? RTF.format(-m, 'minute') : RTF.format(-Math.round(m / 60), 'hour'); }
 function sheet(id) { closePops(); $('scrim').classList.add('on'); $(id).classList.add('on'); if (id === 'lib') renderLib(); }
 function closeSheets() { $('scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); }
 function dialog(title, msg, buttons) {
   $('dT').textContent = title; $('dM').textContent = msg; $('dM').style.display = msg ? '' : 'none';
   const B = $('dB'); B.innerHTML = '';
-  [...buttons, ['Cancel', () => {}]].forEach(([label, fn, danger]) => {
+  [...buttons, [T('Cancel'), () => {}]].forEach(([label, fn, danger]) => {
     const b = document.createElement('button'); b.textContent = label; if (danger) b.className = 'danger';
     b.onclick = () => { $('dlg').classList.remove('on'); fn(); }; B.appendChild(b);
   });
   $('dlg').classList.add('on');
 }
 function confirmClearnet(u) {
-  dialog('Open outside TON?', u, [['Open in Web Browser', () => toast('Ordinary web addresses never load inside Viper Browser')]]);
+  dialog(T('Open outside TON?'), u, [[T('Open in Web Browser'), () => toast(T('Ordinary web addresses never load inside Viper Browser'))]]);
 }
 let tt;
 function toast(s) { const T = $('toast'); T.textContent = s; T.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => T.classList.remove('on'), 1800); }
@@ -533,7 +539,7 @@ $('start').addEventListener('click', e => { const r = e.target.closest('.row'); 
 $('libList').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) { closeSheets(); open(r.dataset.url); } });
 $('back').onclick = () => { const t = cur(); if (t.idx > 0) { t.idx--; nav(t, t.stack[t.idx], false); } };
 $('fwd').onclick = () => { const t = cur(); if (t.idx < t.stack.length - 1) { t.idx++; nav(t, t.stack[t.idx], false); } };
-$('share').onclick = () => { const t = cur(); if (!t.url) return; const s = share(t.url); try { navigator.clipboard.writeText(s).catch(() => {}); } catch {} toast('Link copied: ' + s); };
+$('share').onclick = () => { const t = cur(); if (!t.url) return; const s = share(t.url); try { navigator.clipboard.writeText(s).catch(() => {}); } catch {} toast(T('Link copied: ') + s); };
 $('menuBtn').onclick = e => { e.stopPropagation(); $('menu').classList.contains('on') ? closePops() : menu(); };
 $('tabsBtn').onclick = showTabs;
 let lp; // long press on the tab button = the context menu in the app
@@ -542,7 +548,7 @@ $('tabsBtn').addEventListener('pointerdown', () => { lp = setTimeout(tabCtx, 550
 ['pointerup', 'pointerleave'].forEach(ev => $('tabsBtn').addEventListener(ev, () => clearTimeout(lp)));
 function tabCtx() {
   const m = $('menu'), t = cur();
-  m.innerHTML = `<button data-a="n"><span>New Tab</span>${icon('plus')}</button><button data-a="c" class="danger"><span>Close This Tab</span>${icon('x')}</button>`;
+  m.innerHTML = `<button data-a="n"><span>${T('New Tab')}</span>${icon('plus')}</button><button data-a="c" class="danger"><span>${T('Close This Tab')}</span>${icon('x')}</button>`;
   m.querySelector('[data-a=n]').onclick = () => { closePops(); newTab(); };
   m.querySelector('[data-a=c]').onclick = () => { closePops(); closeTab(t); };
   m.classList.add('on');
@@ -555,7 +561,7 @@ $('tDone').onclick = hideTabs;
 $('net').onclick = e => {
   e.stopPropagation(); const p = $('pop');
   if (p.classList.contains('on')) return closePops();
-  closePops(); p.classList.toggle('wait', !S.ready); $('popT').textContent = S.ready ? 'Connected to TON' : 'Connecting to TON…';
+  closePops(); p.classList.toggle('wait', !S.ready); $('popT').textContent = T(S.ready ? 'Connected to TON' : 'Connecting to TON…');
   const r = $('net').getBoundingClientRect(); p.style.left = Math.max(8, r.left - 10) + 'px'; p.style.top = (r.bottom + 12) + 'px';
   p.classList.add('on');
 };
@@ -564,7 +570,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 $('scrim').onclick = closeSheets;
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { libPage = +b.dataset.p; renderLib(); });
 $('ppLink').onclick = e => { e.preventDefault(); confirmClearnet('https://viperfoundation.io/browser/privacy/'); };
-$('licBtn').onclick = () => toast('Licences: TonUtils (Apache 2.0) and others');
+$('licBtn').onclick = () => toast(T('Licences: TonUtils (Apache 2.0) and others'));
 
 // Optional control from the host page: {type:'browser-open', url}
 window.addEventListener('message', e => { const d = e.data || {}; if (d.type === 'browser-open' && d.url) open(d.url); });
@@ -573,7 +579,7 @@ window.addEventListener('message', e => { const d = e.data || {}; if (d.type ===
 S.tabs = [makeTab(fromInput(Q.get('url') || 'vipermessenger.ton'))];
 S.sel = S.tabs[0].id;
 render();
-setTimeout(() => { S.ready = true; $('status').textContent = 'Connected to TON'; S.tabs.forEach(loadPending); render(); }, +(Q.get('connect') || 1300));
+setTimeout(() => { S.ready = true; $('status').textContent = T('Connected to TON'); S.tabs.forEach(loadPending); render(); }, +(Q.get('connect') || 1300));
 </script>
 </body>
 </html>

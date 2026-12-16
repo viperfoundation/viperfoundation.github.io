@@ -17,7 +17,7 @@ async function start() {
   const { CSS3DRenderer, CSS3DObject } = await import("./three-0.187.0/examples/jsm/renderers/CSS3DRenderer.js");
   const { RoomEnvironment } = await import("./three-0.187.0/examples/jsm/environments/RoomEnvironment.js");
   const here = (p) => new URL(p, import.meta.url).href;
-  const lang = (document.documentElement.lang || "en").slice(0, 2);
+  const hl = (document.documentElement.lang || "en").toLowerCase(), lang = hl.startsWith("pt") ? "pt-br" : hl.slice(0, 2); // en|ru|uk|es|pt-br
   const gltf = await new GLTFLoader().loadAsync(here("../3d/devices.glb"));
 
   const scene = new THREE.Scene();
@@ -42,6 +42,9 @@ async function start() {
   scene.add(world);
   const node = (n) => gltf.scene.getObjectByName(n);
   const hinge = node("LidHinge"), laptop = node("Laptop"), phone = node("Phone");
+  // Turn the phone toward the viewer and tilt it back a little, so its screen reads face-on.
+  phone.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), 0.25);
+  phone.rotateX(-0.12);
 
   // Soft contact shadow under both devices.
   const sc = document.createElement("canvas"); sc.width = sc.height = 128;

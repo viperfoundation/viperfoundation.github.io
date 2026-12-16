@@ -86,15 +86,19 @@ body.drag .win iframe{pointer-events:none}
   <div class="di" data-ph="Notes"><div class="ic ph" style="background:linear-gradient(#ffe58a,#f4c430)"><svg viewBox="0 0 24 24" style="stroke:#7a5a00"><path d="M6 7h12M6 11h12M6 15h8"/></svg></div><span class="dot"></span><span class="tip">Notes</span></div>
   <div class="di" data-ph="Settings"><div class="ic ph" style="background:linear-gradient(#8e8e93,#4a4a4f)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></div><span class="dot"></span><span class="tip">Settings</span></div>
 </div>
+<script src="i18n.js"></script>
+<script src="i18n-shell.js"></script>
 <script>
 'use strict';
+const t = I18N.t;
+I18N.tr(document.body);
 const APPS = {
-  messenger: { name: 'Viper Messenger', src: 'apps/messenger/index.html?form=mac', w: 1040, h: 680, x: 120, y: 60 },
-  browser: { name: 'Viper Browser', src: 'apps/browser/index.html?form=mac', w: 1120, h: 720, x: 200, y: 48 },
+  messenger: { name: 'Viper Messenger', src: 'apps/messenger/index.html?form=mac' + I18N.q, w: 1040, h: 680, x: 120, y: 60 },
+  browser: { name: 'Viper Browser', src: 'apps/browser/index.html?form=mac' + I18N.q, w: 1360, h: 760, x: 40, y: 34 }, // near full size, menu bar and dock stay visible
 };
 const MENUS = {
   sys: [['About This Computer'], ['System Settings…'], '-', ['Sleep'], ['Restart…'], ['Shut Down…']],
-  app: n => [['About ' + n], '-', ['Settings…', '⌘,'], '-', ['Hide ' + n, '⌘H'], ['Quit ' + n, '⌘Q', 'quit']],
+  app: n => [[t('About {app}').replace('{app}', n)], '-', ['Settings…', '⌘,'], '-', [t('Hide {app}').replace('{app}', n), '⌘H'], [t('Quit {app}').replace('{app}', n), '⌘Q', 'quit']],
   file: [['New Window', '⌘N'], ['New Tab', '⌘T'], '-', ['Close Window', '⌘W', 'close']],
   edit: [['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], '-', ['Cut', '⌘X'], ['Copy', '⌘C'], ['Paste', '⌘V'], ['Select All', '⌘A']],
   view: [['Show Toolbar'], ['Enter Full Screen', '⌃⌘F', 'zoom']],
@@ -107,7 +111,7 @@ const dockIcon = app => document.querySelector(`.di[data-app="${app}"]`);
 
 function clock() {
   const d = new Date();
-  $('#clock').textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + '  ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  $('#clock').textContent = d.toLocaleDateString(I18N.lang === 'en' ? 'en-GB' : I18N.locale, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + '  ' + d.toLocaleTimeString(I18N.lang === 'en' ? 'en-GB' : I18N.locale, { hour: '2-digit', minute: '2-digit' });
 }
 clock(); setInterval(clock, 10000);
 
@@ -116,7 +120,7 @@ function build(app) {
   const w = document.createElement('div');
   w.className = 'win hidden';
   Object.assign(w.style, { left: A.x + 'px', top: A.y + 'px', width: A.w + 'px', height: A.h + 'px' });
-  w.innerHTML = `<div class="tbar"><div class="tl"><b class="c" title="Close"><svg viewBox="0 0 8 8"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg></b><b class="m" title="Minimise"><svg viewBox="0 0 8 8"><path d="M1 4h6"/></svg></b><b class="z" title="Zoom"><svg viewBox="0 0 8 8"><path d="M2 2h3.5L2 5.5zM6 6H2.5L6 2.5z" fill="rgba(0,0,0,.6)" stroke="none"/></svg></b></div><span class="name">${A.name}</span></div><iframe title="${A.name}" allow="clipboard-write"></iframe>`;
+  w.innerHTML = `<div class="tbar"><div class="tl"><b class="c" title="${t('Close')}"><svg viewBox="0 0 8 8"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg></b><b class="m" title="${t('Minimise')}"><svg viewBox="0 0 8 8"><path d="M1 4h6"/></svg></b><b class="z" title="${t('Zoom')}"><svg viewBox="0 0 8 8"><path d="M2 2h3.5L2 5.5zM6 6H2.5L6 2.5z" fill="rgba(0,0,0,.6)" stroke="none"/></svg></b></div><span class="name">${A.name}</span></div><iframe title="${A.name}" allow="clipboard-write"></iframe>`;
   w.querySelector('iframe').src = A.src;
   $('#desk').appendChild(w);
   w.addEventListener('pointerdown', () => focus(app), true);
@@ -141,7 +145,7 @@ function focus(app) {
   Object.entries(wins).forEach(([k, v]) => v.el.classList.toggle('focus', k === app));
   if (app) wins[app].el.style.zIndex = ++z;
   focused = app;
-  $('#appName').textContent = app ? APPS[app].name : 'Desktop';
+  $('#appName').textContent = app ? APPS[app].name : t('Desktop');
 }
 // Genie-like zoom between a dock icon and the window (transform only: cheap inside CSS3DRenderer).
 function fly(w, app, out) {
@@ -213,9 +217,9 @@ document.querySelectorAll('#mb .it').forEach(it => it.addEventListener('pointerd
   if (it.classList.contains('open')) return hideMenu();
   hideMenu();
   let items = MENUS[it.dataset.m];
-  if (typeof items === 'function') items = items(focused ? APPS[focused].name : 'Desktop');
+  if (typeof items === 'function') items = items(focused ? APPS[focused].name : t('Desktop'));
   const dd = $('#dd');
-  dd.innerHTML = items.map(x => x === '-' ? '<hr>' : `<div class="${(x[2] && !focused) ? 'dis' : ''}" data-a="${x[2] || ''}">${x[0]}<span>${x[1] || ''}</span></div>`).join('');
+  dd.innerHTML = items.map(x => x === '-' ? '<hr>' : `<div class="${(x[2] && !focused) ? 'dis' : ''}" data-a="${x[2] || ''}">${t(x[0])}<span>${x[1] || ''}</span></div>`).join('');
   dd.style.left = it.offsetLeft + 'px'; dd.classList.add('on'); it.classList.add('open');
   dd.querySelectorAll('div').forEach(d => d.onclick = () => {
     const a = d.dataset.a; hideMenu(); if (!focused || !a) return;

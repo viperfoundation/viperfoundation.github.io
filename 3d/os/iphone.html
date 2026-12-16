@@ -73,9 +73,12 @@ body.app-open #hb{display:block}
   <svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="rgba(255,255,255,.4)"/><rect x="2" y="2" width="17" height="9" rx="2.4" fill="#fff"/><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" fill="rgba(255,255,255,.4)"/></svg>
 </span></div>
 <div id="hb"><i></i></div>
+<script src="i18n.js"></script>
+<script src="i18n-shell.js"></script>
 <script>
 'use strict';
-const APPS = { messenger: 'apps/messenger/index.html?form=iphone', browser: 'apps/browser/index.html?form=iphone' };
+I18N.tr(document.body);
+const APPS = { messenger: 'apps/messenger/index.html?form=iphone' + I18N.q, browser: 'apps/browser/index.html?form=iphone' + I18N.q };
 const $ = s => document.querySelector(s);
 const frames = {}; let cur = null, busy = false;
 
