@@ -19,15 +19,16 @@
 </div></header>
 <main><div class="wrap">
 <h1>Privacy Policy</h1>
-<p class="meta">Last updated: November 19, 2026 · Effective: on publication · Applies to Viper Messenger 1.5.34 for iPhone, iPad and Mac, and to this website</p>
+<p class="meta">Last updated: December 17, 2026 · Effective: on publication · Applies to Viper Messenger 1.5.38 for iPhone, iPad and Mac, and to this website</p>
 
 <h2>Introduction and updates</h2>
-<p>This policy explains what information Viper Messenger (“Viper”, the “app”) and this website handle, who receives it, and for how long. “We”, “us” and “our” mean Viper Foundation. Viper is built so that we have as little information as possible: there is no sign-up form, no phone number and no email address, and messages are end-to-end encrypted. Your account is a key made on your device; when the app goes online, it connects to our relay with your public key so that messages can reach you (see below for what the relay keeps). Without internet, Viper still works over Bluetooth with people nearby, and the relay is not contacted.</p>
+<p>This policy explains what information Viper Messenger (“Viper”, the “app”) and this website handle, who receives it, and for how long. “We”, “us” and “our” mean Viper Foundation. Viper is built so that we have as little information as possible: there is no sign-up form and no phone number, we never receive an email address (the optional email sign-in goes to Turnkey, see below), and messages are end-to-end encrypted. Your account is a key made on your device; when the app goes online, it connects to our relay with your public key so that messages can reach you (see below for what the relay keeps). Without internet, Viper still works over Bluetooth with people nearby, and the relay is not contacted.</p>
 <p>We may update this policy by posting a new version on this page and changing the “Last updated” date. If a change is significant, we will also say so in the app's “What's new” or on our <a href="https://t.me/viperfoundation">Telegram channel</a>.</p>
 
 <h2>The short version</h2>
 <ul>
 <li>Your account is a pair of cryptographic keys made on your device. We never receive your private key (Account Key) or your recovery phrase.</li>
+<li>If you choose Continue with Email, your email address goes to Turnkey, not to us. Turnkey keeps your account key in its secure enclaves, linked to that email.</li>
 <li>Messages, files, reactions, calls and shared locations are end-to-end encrypted. The relay that passes them on cannot read them.</li>
 <li>The relay keeps an undelivered message only until it is delivered, then deletes it. Files sent through the relay are deleted once delivered, or after 14 days if nobody fetches them.</li>
 <li>Your chat history is stored on your device, encrypted. We have no copy.</li>
@@ -40,6 +41,7 @@
 
 <h3>1. Your account</h3>
 <p>When you create an account, the app generates a key pair on your device. The <b>public key</b> is your address: it is sent to the relay and is visible to anyone you talk to. The <b>Account Key</b> (private key) and the <b>24-word recovery phrase</b> stay on your device, in the system keychain, and are never sent to us. If you lose them, we cannot recover your account.</p>
+<p><b>Continue with Email (optional, Turnkey).</b> If you choose Continue with Email, your email address goes to <b>Turnkey</b> (Turnkey Global Inc., turnkey.com), not to us. Turnkey sends you a one-time code and keeps your Account Key in its secure enclaves, linked to that email, so the same email brings the same account back on a new device. After you enter the code, the key is encrypted by Turnkey's enclave to a one-time key made on your device, opened on the device, checked, and stored only in its keychain; the Turnkey session is deleted right after. Turnkey processes your email address and the code under its own privacy policy (<a href="https://www.turnkey.com/legal/privacy">turnkey.com/legal/privacy</a>). Turnkey can keep your email and the encrypted key after you delete your Viper account; to remove them, contact Turnkey. Create your account with a key or a recovery phrase if you do not want this.</p>
 <p>Information you choose to make public: a <b>@username</b>, a <b>display name</b> and a <b>profile photo</b>. The relay stores these with your public key so others can find you and see them. Anyone who knows your key can see your name and photo.</p>
 
 <h3>2. Messages and other content</h3>
@@ -108,6 +110,7 @@
 <ul>
 <li>The people you talk to (your public key, profile, messages; and your IP address over a direct link).</li>
 <li>People nearby, if Bluetooth is on (your public key).</li>
+<li>Turnkey (your email address and your Account Key, only if you choose Continue with Email).</li>
 <li>Apple (push notifications and App Store purchases), Hugging Face (model downloads), tonapi.io and TON network servers (blockchain lookups), GitHub (this website), each under its own privacy policy.</li>
 <li>Professional advisers, or authorities where the law requires it. Because messages are end-to-end encrypted and deleted from the relay once delivered, we have no message content to give.</li>
 </ul>
@@ -118,6 +121,7 @@
 <li>Files sent through the relay: until delivered, at most 14 days (unfinished uploads: 6 hours).</li>
 <li>Your public key, @username, display name, photo, last-connected time and first-seen date: while your account exists on the relay.</li>
 <li>Contact pairs and push tokens: while your account exists on the relay.</li>
+<li>With Continue with Email: Turnkey keeps your email address and your Account Key under its own policy, also after you delete your Viper account, until you ask Turnkey to remove them.</li>
 <li>Everything on your device: until you delete it, use Erase All Data, or delete the app.</li>
 </ul>
 
@@ -129,7 +133,7 @@
 </ul>
 
 <h2>Your rights</h2>
-<p>Depending on where you live, you may have the right to access, correct, delete, restrict or object to the processing of your information, and to receive it in a portable format. Most of your information is on your device and under your control: you can view and delete it in the app. For information on the relay, use Delete Account or contact us. Because an account has no name, email or phone number attached, we may need you to prove that you hold its key (for example, by sending a message from it). You may also complain to your local data protection authority.</p>
+<p>Depending on where you live, you may have the right to access, correct, delete, restrict or object to the processing of your information, and to receive it in a portable format. Most of your information is on your device and under your control: you can view and delete it in the app. For information on the relay, use Delete Account or contact us. Because we hold no name, email or phone number for an account, we may need you to prove that you hold its key (for example, by sending a message from it). You may also complain to your local data protection authority.</p>
 
 <h2>Children</h2>
 <p>Viper is not directed to children. Do not use Viper if you are under the minimum age required in your country to consent to the processing of your information.</p>
