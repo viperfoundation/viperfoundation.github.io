@@ -221,7 +221,8 @@ function renderChat(el, c) {
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
   $('#rbx').onclick = () => setReply(el, null);
   bindMenus(el, c);
-  if (MAC) inp.focus({preventScroll: true});
+  // Only for a real mouse: on a touch device (the 3D demo on a phone) a focus without a tap opens the keyboard and iOS zooms and scrolls the host page to it.
+  if (MAC && matchMedia('(hover: hover) and (pointer: fine)').matches) inp.focus({preventScroll: true});
 }
 function setReply(el, m) {
   S.reply = m;

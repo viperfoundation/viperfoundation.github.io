@@ -91,17 +91,22 @@ async function start() {
     setTimeout(() => send("browser"), 3600);
   });
 
-  // Lid: 0 closed .. 1 open (110 degrees). Opens once the stage is well in view; a click on the laptop or the button toggles it.
+  // Lid: open (110 degrees) from the first frame, never closes.
   const OPEN = -THREE.MathUtils.degToRad(110);
-  let lid = 0, lidTo = 0, yaw = 0, pitch = 0, yawTo = 0, pitchTo = 0;
-  const btn = stage.parentElement.querySelector(".d3-lid");
-  function setLid(open) {
-    lidTo = open ? 1 : 0;
-    if (!open) boot(mac, false);
-    if (btn) { btn.textContent = open ? btn.dataset.close : btn.dataset.open; btn.setAttribute("aria-pressed", open); }
+  let lid = 1, lidTo = 1, yaw = 0, pitch = 0, yawTo = 0, pitchTo = 0;
+  boot(mac, true); setTimeout(() => boot(ios, true), 600); // the lid starts open and never closes
+  // Focus: null | 'mac' | 'ios'. The camera flies to stand in front of that screen (poses computed in fit()).
+  let focus = null;
+  const fbtns = [...stage.parentElement.querySelectorAll(".d3-f")];
+  function syncBar() { fbtns.forEach((b) => { b.hidden = b.dataset.f ? focus === b.dataset.f : !focus; b.setAttribute("aria-pressed", focus === b.dataset.f); }); }
+  function setFocus(f) {
+    focus = f;
+    if (f) yawTo = pitchTo = 0;
+    syncBar(); fit();
   }
-  if (btn) { btn.hidden = false; btn.addEventListener("click", () => setLid(!lidTo)); }
-  new IntersectionObserver((e) => { if (e[0].isIntersecting && !lidTo && !stage.dataset.done) { stage.dataset.done = 1; setLid(true); setTimeout(() => boot(ios, true), 600); } }, { threshold: 0.3 }).observe(stage);
+  fbtns.forEach((b) => b.addEventListener("click", () => setFocus(b.dataset.f || null)));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && focus) setFocus(null); });
+  syncBar();
 
   // Drag (outside the screens) turns the pair a little; a click without a drag on the laptop toggles the lid.
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -111,6 +116,7 @@ async function start() {
     if (x0 === null) return;
     const dx = e.clientX - x0, dy = e.clientY - y0;
     if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+    if (focus) return;
     if (moved && e.pointerType !== "touch") { stage.classList.add("drag"); yawTo = THREE.MathUtils.clamp(yaw0 + dx * 0.004, -0.6, 0.6); pitchTo = THREE.MathUtils.clamp(pitch0 + dy * 0.003, -0.15, 0.3); }
     if (moved && e.pointerType === "touch") yawTo = THREE.MathUtils.clamp(yaw0 + dx * 0.005, -0.6, 0.6);
   });
@@ -121,14 +127,15 @@ async function start() {
     const r = stage.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObject(laptop, true)[0];
-    if (hit) setLid(!lidTo);
+    const hl = ray.intersectObject(laptop, true)[0], hp = ray.intersectObject(phone, true)[0];
+    if (hl || hp) { if (!focus) setFocus(hp && (!hl || hp.distance < hl.distance) ? "ios" : "mac"); } else if (focus) setFocus(null);  // empty background goes back
   });
 
   // Narrow stages: the phone stands in front of the laptop's right corner instead of beside it.
   const phoneWide = phone.position.clone(), phoneNarrow = new THREE.Vector3(0.165, phone.position.y, 0.115);
   const pivot = new THREE.Group();
   scene.remove(world); pivot.add(world); scene.add(pivot);
+  const cpos = new THREE.Vector3(), ctgt = new THREE.Vector3(), cup = new THREE.Vector3(0, 1, 0), gpos = new THREE.Vector3(), gtgt = new THREE.Vector3(), gup = new THREE.Vector3(0, 1, 0), ready = { v: false };
   const box = new THREE.Box3(), centre = new THREE.Vector3(), dir = new THREE.Vector3(0.1, 0.32, 1).normalize();
   // Fit: measure the pair with the lid open, turn around its centre, and move the camera back until every
   // corner of its box is inside the view (with a small margin).
@@ -151,9 +158,23 @@ async function start() {
       const v = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(centre).applyMatrix4(inv);
       d = Math.max(d, v.z + Math.abs(v.x) / th, v.z + Math.abs(v.y) / tv);
     }
-    camera.position.copy(centre).addScaledVector(dir, d * 1.06);
-    camera.lookAt(centre);
+    gpos.copy(centre).addScaledVector(dir, d * 1.06); gtgt.copy(centre); gup.set(0, 1, 0);
     camera.updateProjectionMatrix();
+    if (focus) { // stand on the screen's normal at the distance where it fills 92% of the stage
+      const m = node(focus === "mac" ? "Screen" : "PhoneScreen"), rotS = pivot.rotation.clone();
+      pivot.rotation.set(0, 0, 0); pivot.position.copy(centre); world.position.copy(centre).negate();
+      if (focus === "mac") hinge.rotation.x = OPEN;
+      scene.updateMatrixWorld(true);
+      const bb = m.geometry.boundingBox, sc = m.getWorldScale(new THREE.Vector3());
+      const c = bb.getCenter(new THREE.Vector3()).applyMatrix4(m.matrixWorld);
+      const nrm = new THREE.Vector3(0, 0, 1).transformDirection(m.matrixWorld), up = new THREE.Vector3(0, 1, 0).transformDirection(m.matrixWorld);
+      const sw = (bb.max.x - bb.min.x) * sc.x, sh = (bb.max.y - bb.min.y) * sc.y;
+      const dist = Math.max(sh / 2 / tv, sw / 2 / th) / 0.92 + (bb.max.z - bb.min.z) * sc.z * 0.5;
+      gpos.copy(c).addScaledVector(nrm, dist); gtgt.copy(c); gup.copy(up);
+      hinge.rotation.x = save; pivot.rotation.copy(rotS);
+      scene.updateMatrixWorld(true);
+    }
+    if (!ready.v) { ready.v = true; cpos.copy(gpos); ctgt.copy(gtgt); cup.copy(gup); }
   }
   new ResizeObserver(fit).observe(stage);
   fit();
@@ -170,6 +191,9 @@ async function start() {
     hinge.rotation.x = OPEN * e;
     if (lidTo && lid > 0.9 && !mac.on) boot(mac, true);
     pivot.rotation.set(pitch, yaw, 0);
+    const kc = Math.min(1, k * 1.1); // ~700 ms to settle
+    cpos.lerp(gpos, kc); ctgt.lerp(gtgt, kc); cup.lerp(gup, kc).normalize();
+    camera.position.copy(cpos); camera.up.copy(cup); camera.lookAt(ctgt);
     renderer.render(scene, camera);
     css.render(scene, camera);
     if (!stage.classList.contains("live")) stage.classList.add("live");
