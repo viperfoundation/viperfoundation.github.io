@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support · Viper Messenger</title>
+<meta name="description" content="Get help with Viper Messenger: contact, email sign-in, restoring and deleting an account, Viper Pro.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0f0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../img/viper-eye-64.png">
+<link rel="apple-touch-icon" href="../img/viper-eye-180.png">
+<link rel="stylesheet" href="../blog/blog.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="../"><img src="../img/viper-eye-64.png" alt="" width="28" height="28"><span>Viper Messenger</span></a>
+  <nav><a href="../blog/">Blog</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="../support/" aria-current=page>Support</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>Support</h1>
+<p class="meta">Help for Viper Messenger on iPhone, iPad and Mac</p>
+
+<h2>Contact us</h2>
+<p>Questions, bugs, a missing feature: write to <a href="viper://support">@support</a> in Viper (Search → @support), or to us on <a href="https://t.me/viperfoundation" target="_blank" rel="noopener">Telegram</a>. Tell us your device, the app version (Settings) and what happened.</p>
+
+<h2>Sign in with email</h2>
+<p>Choose <b>Continue with Email</b> and enter the one-time code we send you. Your account key is kept in Turnkey's secure enclaves and comes to your phone end-to-end encrypted, so there are no 24 words to write down. The same email brings the same account back on a new device. Details are in the <a href="../privacy/">Privacy Policy</a>.</p>
+
+<h2>Restore your account on a new device</h2>
+<p>If you signed in with email, use <b>Continue with Email</b> with the same address. If you made your account from a private key, use <b>Import Account</b> with that key. We never hold your key, so we can't restore an account without it.</p>
+
+<h2>Delete your account</h2>
+<p>Use <b>Delete Account</b> in the app's settings. It removes your account from the relay. What is kept, and for how long, is described in the <a href="../privacy/">Privacy Policy</a>.</p>
+
+<h2>Viper Pro</h2>
+<p>Viper Pro is billed by Apple. To cancel or change it, open the Settings app on your iPhone → your name → Subscriptions. To get it back after reinstalling, use Restore Purchases in the app.</p>
+</div></main>
+<footer><div class="wrap">
+  <div class="cols">
+    <a href="../">Home</a><a href="../blog/">Blog</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a>
+    <a href="https://apps.apple.com/us/app/viper-messenger/id6754181968" target="_blank" rel="noopener">App Store</a><a href="https://t.me/viperfoundation">Telegram</a><a href="https://github.com/viperfoundation/viperfoundation.github.io">Source of this site</a>
+  </div>
+  <p>© Viper Foundation</p>
+</div></footer>
+<dialog id="lb" aria-label="Screenshot"><img alt=""></dialog>
+<script>
+// Screenshots open full size (click, Enter); Esc or a click closes.
+(function(){var lb=document.getElementById('lb'),big=lb.querySelector('img');if(!lb.showModal)return;
+  lb.addEventListener('click',function(){lb.close()});
+  document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG')e.preventDefault()});
+  document.querySelectorAll('figure.shot img').forEach(function(m){m.tabIndex=0;m.setAttribute('role','button');
+    function open(){big.src=m.currentSrc||m.src;big.alt=m.closest('figure').querySelector('figcaption')?.textContent||'';lb.showModal()}
+    m.addEventListener('click',open);m.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})})})();
+</script>
+</body>
+</html>
