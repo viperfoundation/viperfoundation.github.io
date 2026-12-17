@@ -74,6 +74,7 @@ async function start() {
     mesh.add(o);
     return { box, f, url, on: false };
   }
+  node("Island").material = new THREE.MeshBasicMaterial({ color: 0x000000 }); // the glossy PBR island mirrored the environment as a white oval up close
   const mac = screen("Screen", here("../3d/os/mac.html?lang=" + lang), 1440, 900, stage.dataset.macTitle || "Mini macOS demo");
   const ios = screen("PhoneScreen", here("../3d/os/iphone.html?lang=" + lang), 390, 844, stage.dataset.iphoneTitle || "Mini iOS demo");
   function boot(s, on) {
@@ -101,12 +102,13 @@ async function start() {
   function syncBar() { fbtns.forEach((b) => { b.hidden = b.dataset.f ? focus === b.dataset.f : !focus; b.setAttribute("aria-pressed", focus === b.dataset.f); }); }
   function setFocus(f) {
     focus = f;
+    mac.box.style.pointerEvents = f === "mac" ? "auto" : "none"; ios.box.style.pointerEvents = f === "ios" ? "auto" : "none"; // far mode: taps reach the stage
     if (f) yawTo = pitchTo = 0;
     syncBar(); fit();
   }
   fbtns.forEach((b) => b.addEventListener("click", () => setFocus(b.dataset.f || null)));
   addEventListener("keydown", (e) => { if (e.key === "Escape" && focus) setFocus(null); });
-  syncBar();
+  syncBar(); mac.box.style.pointerEvents = ios.box.style.pointerEvents = "none";
 
   // Drag (outside the screens) turns the pair a little; a click without a drag on the laptop toggles the lid.
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -128,7 +130,8 @@ async function start() {
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
     const hl = ray.intersectObject(laptop, true)[0], hp = ray.intersectObject(phone, true)[0];
-    if (hl || hp) { if (!focus) setFocus(hp && (!hl || hp.distance < hl.distance) ? "ios" : "mac"); } else if (focus) setFocus(null);  // empty background goes back
+    const hit = hp && (!hl || hp.distance < hl.distance) ? "ios" : hl ? "mac" : null;
+    if (!focus) { if (hit) setFocus(hit); } else if (hit !== focus) setFocus(null);  // background or the other device goes back
   });
 
   // Narrow stages: the phone stands in front of the laptop's right corner instead of beside it.
