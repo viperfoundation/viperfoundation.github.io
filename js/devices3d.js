@@ -65,6 +65,11 @@ async function start() {
     const box = document.createElement("div");
     box.className = "d3-screen";
     box.style.width = w + "px"; box.style.height = h + "px";
+    // The page is a rectangle behind a canvas that is see-through around the body: round it like the screen mesh, or its corners show past a rounded screen.
+    const pos = mesh.geometry.attributes.position, bw = b.max.x - b.min.x;
+    const r = (y) => { let tx = 0; for (let i = 0; i < pos.count; i++) if (Math.abs(pos.getY(i) - y) < 1e-6) tx = Math.max(tx, Math.abs(pos.getX(i) - c.x)); return ((bw / 2 - tx) / bw) * w + "px"; };
+    const rt = r(b.max.y), rb = r(b.min.y); // top and bottom edges apart: the laptop screen rounds only its top
+    box.style.borderRadius = `${rt} ${rt} ${rb} ${rb}`; box.style.overflow = "hidden";
     const f = document.createElement("iframe");
     f.title = title; f.width = w; f.height = h; f.loading = "lazy";
     box.append(f);
