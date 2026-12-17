@@ -120,3 +120,16 @@ b_alt4 = Viper Browser on a Mac showing vipermessenger.ton
 b_cap4 = The Mac version, in App Review
 b_note = Real screens: Viper Browser 1.0 on iPhone and the Mac build.
 b_foot_src = >Viper Browser source</a>
+# Vipergram section
+vg_h = Post photos with no ads and no algorithm
+vg_lead = Vipergram is a public feed of photos, videos and text. Your account is a key, not a phone number; every edit stays visible as signed history; the feed is newest first with no ranking and no ads, and your post analytics are free and kept on your iPhone.
+vg_note = For iPhone. Coming to the App Store.
+vg_alt1 = The Vipergram feed: a sunset photo with reactions and a view count
+vg_cap1 = Newest first, no ranking
+vg_alt2 = A Vipergram profile with a grid of photos
+vg_cap2 = Your profile
+vg_alt3 = The edit history of a post: two versions, each signed by the author&#39;s key
+vg_cap3 = Every edit, signed
+vg_alt4 = The new post screen with crop, brightness and contrast
+vg_cap4 = Crop and post
+vg_shots = Real screens: Vipergram 1.0 on iPhone, with sample posts.

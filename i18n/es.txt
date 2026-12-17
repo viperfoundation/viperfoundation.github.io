@@ -120,3 +120,16 @@ b_alt4 = Viper Browser en una Mac mostrando vipermessenger.ton
 b_cap4 = La versión para Mac, en App Review
 b_note = Pantallas reales: Viper Browser 1.0 en iPhone y la versión para Mac.
 b_foot_src = >Código fuente de Viper Browser</a>
+# Vipergram section
+vg_h = Publica fotos sin anuncios ni algoritmos
+vg_lead = Vipergram es un feed público de fotos, videos y texto. Tu cuenta es una clave, no un número de teléfono; cada edición queda visible como historial firmado; el feed va de lo más nuevo a lo más antiguo, sin ranking ni anuncios, y las estadísticas de tus publicaciones son gratis y se guardan en tu iPhone.
+vg_note = Para iPhone. Próximamente en el App Store.
+vg_alt1 = El feed de Vipergram: una foto de un atardecer con reacciones y un contador de vistas
+vg_cap1 = Lo más nuevo primero, sin ranking
+vg_alt2 = Un perfil de Vipergram con una cuadrícula de fotos
+vg_cap2 = Tu perfil
+vg_alt3 = El historial de ediciones de una publicación: dos versiones, cada una firmada con la clave del autor
+vg_cap3 = Cada edición, firmada
+vg_alt4 = La pantalla de nueva publicación con recorte, brillo y contraste
+vg_cap4 = Recorta y publica
+vg_shots = Pantallas reales: Vipergram 1.0 en iPhone, con publicaciones de ejemplo.

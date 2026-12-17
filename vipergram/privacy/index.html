@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · Vipergram</title>
+<meta name="description" content="What Vipergram and its server keep, and why: public posts, a key instead of an account, view counts without viewer lists, analytics only on your iPhone.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0f0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../img/viper-eye-64.png">
+<link rel="apple-touch-icon" href="../../img/viper-eye-180.png">
+<link rel="stylesheet" href="../../blog/blog.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="../../"><img src="../../img/viper-eye-64.png" alt="" width="28" height="28"><span>Vipergram</span></a>
+  <nav><a href="../../blog/">Blog</a><a href="./" aria-current=page>Privacy</a><a href="../../terms/">Terms</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1>Vipergram Privacy Policy</h1>
+<p class="meta">Last updated: December 17, 2026 · Applies to Vipergram 1.0 for iPhone</p>
+
+<p>Vipergram is a public photo, video and text feed by Viper Foundation. This policy says what the app and our server keep, and why. For Viper Messenger, see the <a href="../../privacy/">Viper Messenger Privacy Policy</a>.</p>
+
+<h2>Your account is a key</h2>
+<p>Your account is an ed25519 public key made from your Viper recovery phrase or private key on your iPhone. The phrase never leaves the device. The private key is stored only in this iPhone's Keychain (“this device only”) and is never sent to us. We do not ask for a phone number or password, and our server never receives an email address.</p>
+
+<h2>Continue with Email (optional, Turnkey)</h2>
+<p>If you choose Continue with Email, your email address goes to <b>Turnkey</b> (Turnkey Global Inc., turnkey.com), not to us. Turnkey sends you a one-time code and keeps your account key in its secure enclaves, linked to that email, so the same email brings the same account back (also in Viper). After you enter the code, the key is encrypted by Turnkey's enclave to a one-time key made on your iPhone, opened on the iPhone, checked, and stored only in its Keychain. The Turnkey session stays only in the app's memory and ends after about 15 minutes or when the app closes. Turnkey processes your email address and the code under its own <a href="https://www.turnkey.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
+<p>If you delete your Vipergram account while that session is still open, the app also deletes your Turnkey account (your email and the key kept there; the same email then no longer brings this account back, in Viper either). Otherwise Turnkey can keep your email and the encrypted key after you delete your Vipergram account; to remove them, contact Turnkey. Sign in with a phrase or private key if you do not want this.</p>
+
+<h2>What the server stores</h2>
+<ul>
+<li><b>Your public posts</b>: text, photos, videos, the place label you choose, and the city, region and country you pick from a list. All versions of a post are kept and shown as its public edit history. Each version is the signed request you sent, so anyone can check that you wrote it.</li>
+<li><b>Your public profile</b>: name, bio, photo and the place you picked.</li>
+<li><b>Likes, reports and blocks</b> you make, linked to your key. Likes are public as counts. Blocks are visible to the operator only, not to other users.</li>
+<li><b>View counts.</b> When a post has been at least half on your screen (or, if it is taller than the screen, has filled half of it) for one second, the app tells the server, in one signed request per page of the feed or when you leave an opened post. The server keeps, for each post, only a keyed hash of each viewer's key (to count every person once) and shows only the number. It keeps no time of the view and no list of who viewed, and the author cannot see who viewed. Your views of your own posts are not counted. Because the request is signed, the server sees which posts your key viewed when the request arrives; it does not store that link, only the per-post hash.</li>
+<li><b>Your analytics, only until your app picks them up.</b> For each of your posts the server adds up, per hour, how many new views and which reactions were added or taken back: counts only, never who viewed or reacted, never an IP address. These hourly counts wait for you like an offline mailbox; only your key can read them. When your app next opens (or you pull to refresh), it downloads them to your iPhone and then tells the server, which deletes them. Counts never picked up are deleted after <b>30 days</b>; deleting your account deletes them at once.</li>
+<li><b>A log</b> of every signed request we accepted, with the time we received it. The service keeps this log to rebuild its state and as evidence for abuse reports.</li>
+</ul>
+
+<h2>Analytics (free, on your iPhone)</h2>
+<p>Profile › Analytics shows the views and reactions of your own posts over time. It is kept only on your iPhone, in a separate file per account, excluded from iCloud and iTunes backups. It is built from the hourly counts above and from the counts the app already shows you. Vipergram's servers do not keep your analytics once your app has them. Export CSV gives you the file through the share sheet (only where you send it); Clear analytics deletes it; signing out of the account on this iPhone deletes it too.</p>
+
+<h2>Search</h2>
+<p>Search looks through public profiles (name and handle) on our server, and through .ton domains on the TON blockchain. A .ton result shows a Vipergram profile only when the domain's owner wallet belongs to that profile's key. Searches are not stored.</p>
+
+<h2>What we do not collect</h2>
+<ul>
+<li>No location: the app never reads GPS or your position. Before a photo is uploaded the app re-encodes it from pixels, which removes EXIF, GPS and camera data; the server strips image metadata again. Videos are exported without metadata, and the server rejects videos that still carry a location.</li>
+<li>No tracking, no advertising identifiers, no analytics about you beyond the per-post view count and the author's hourly counts above. No third-party SDK: Continue with Email talks to Turnkey through our own small client (a port of Turnkey's Apache-2.0 SDK), used only when you choose it.</li>
+<li>No IP addresses in the service's data. The app reaches our server over TON (QUIC/RLDP), and the server does not log IP addresses. Writes are rate-limited per key, not per IP address.</li>
+<li>Your friends list (the public keys of your Viper contacts) stays on your iPhone. The app fetches friends' posts with anonymous requests of up to 100 keys at a time, sent in a random order, so no single request holds your whole list.</li>
+<li>City, region and country feeds send the place you are looking at, never your position.</li>
+</ul>
+
+<h2>Deleting</h2>
+<ul>
+<li><b>A post</b>: delete it at any time; it and its whole history disappear from the app and the API at once.</li>
+<li><b>Your account</b>: Settings › Delete account removes all your posts (including hidden ones), your profile, likes and blocks from the app and the API at once, and removes the key from your iPhone.</li>
+<li>The signed records of deleted posts and accounts stay in the service's encrypted log. They are used only to rebuild the service and as evidence for abuse reports, and are never shown by the app or the API. We will shorten this when log compaction ships, and update this page.</li>
+<li>Photo and video files no longer used by any post may remain on the server until a clean-up removes them.</li>
+</ul>
+
+<h2>Reports and moderation</h2>
+<p>Every post and profile has Report and Block. A post or profile reported by three different users is hidden automatically. We review reports within 24 hours and remove content and accounts that break the rules.</p>
+
+<h2>Children</h2>
+<p>Vipergram is not for children under 13.</p>
+
+<h2>Changes</h2>
+<p>Changes are published on this page with a new “Last updated” date.</p>
+
+<h2>Contact</h2>
+<p>Viper Foundation. For questions about privacy or reports, write to us on <a href="https://t.me/viperfoundation" target="_blank" rel="noopener">Telegram</a> (in Vipergram: Settings › Contact and reports), or see <a href="../../support/">Support</a>.</p>
+<p>Vipergram: <a href="../../#vipergram">viperfoundation.io</a></p>
+</div></main>
+<footer><div class="wrap">
+  <div class="cols">
+    <a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a><a href="../../support/">Support</a><a href="./">Vipergram privacy</a>
+    <a href="https://t.me/viperfoundation">Telegram</a><a href="https://github.com/viperfoundation/viperfoundation.github.io">Source of this site</a>
+  </div>
+  <p>© Viper Foundation</p>
+</div></footer>
+</body>
+</html>
