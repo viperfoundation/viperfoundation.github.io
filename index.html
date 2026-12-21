@@ -229,11 +229,12 @@ footer a:hover{color:var(--text)}
 @media(min-width:721px){
   .clients article{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;min-width:0}
 }
-.gram-shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
-.gram-shots picture{flex:0 0 100%;scroll-snap-align:start}
-.clients .gram-shots img{aspect-ratio:1100/800;margin:0;box-shadow:none}
-.gram-shots + .dots{margin:4px 0 10px}
-@media(max-width:720px){.gram-shots{max-width:310px;margin:auto}.clients .gram-shots img{aspect-ratio:393/852}}
+.preview-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.preview-strip picture{min-width:0;flex:0 0 100%;scroll-snap-align:start}
+.previews .preview-strip img{margin:0;box-shadow:none}
+.clients .preview-strip img{aspect-ratio:1100/800}
+.preview-strip + .dots{margin:4px 0 10px}
+@media(max-width:720px){.clients .preview-strip{max-width:310px;margin:auto}.clients .preview-strip img{aspect-ratio:393/852}}
 .previews img{margin-bottom:20px;object-position:top}
 .previews p,.previews figcaption,.drive p{color:var(--muted)}
 .drive{background:#0d141c;color:white;padding:28px;border-radius:22px;margin-bottom:32px}
@@ -444,7 +445,7 @@ footer a:hover{color:var(--text)}
         </article>
         <article>
           <div>
-            <div class="gram-shots">
+            <div class="preview-strip">
               <picture>
                 <source media="(max-width:720px)" type="image/webp" srcset="img/showcase/gram/mobile-world.webp">
                 <source media="(max-width:720px)" srcset="img/showcase/gram/mobile-world.jpg">
@@ -512,9 +513,14 @@ footer a:hover{color:var(--text)}
           <p>Dodge the Regent's attacks, claim loot and build a stronger hero in this offline action RPG.</p>
         </article>
         <article>
-          <img loading="lazy" src="img/showcase/library.webp" alt="Ora Blu and Ash Crown in the Mac library">
+          <div class="preview-strip">
+            <picture><img class="zoom" loading="lazy" src="img/showcase/arcade-store.webp" alt="TON Arcade web store with three games"></picture>
+            <picture><img class="zoom" loading="lazy" src="img/showcase/arcade-game.webp" alt="Ora Blu trailer, price in TON and Buy button"></picture>
+            <picture><img class="zoom" loading="lazy" src="img/showcase/arcade-profile.webp" alt="Profile with wallet balance and QR code for receiving TON"></picture>
+          </div>
+          <div class="dots"></div>
           <h3>TON Arcade</h3>
-          <p>In development for macOS and iOS. Launch either game from one library and compare scores verified by replaying each run.</p>
+          <p>Play in your browser and buy games with TON on mainnet. Sign in by email with Turnkey or connect your Viper wallet over native TON QUIC. TON Arcade replays each run to verify your score.</p>
         </article>
       </div>
     </div>
@@ -643,9 +649,9 @@ footer a:hover{color:var(--text)}
   st.addEventListener('click',function(){if(!moved&&window.openShot)openShot(im[i])});
   document.readyState==='complete'?load():addEventListener('load',load);  // devices 2-5 load after the page
   w.querySelector('.dots').classList.add('live');run()})();
-// Vipergram screenshots support both native swiping and direct selection.
-(function(){
-  const strip=document.querySelector('.gram-shots'), dots=strip.nextElementSibling;
+// Screenshot galleries support both native swiping and direct selection.
+document.querySelectorAll('.preview-strip').forEach(strip=>{
+  const dots=strip.nextElementSibling;
   const buttons=Array.from(strip.querySelectorAll('img'), (image,i)=>{
     const button=document.createElement('button');
     button.type='button';
@@ -661,7 +667,7 @@ footer a:hover{color:var(--text)}
   strip.addEventListener('scroll',update);
   dots.classList.add('live');
   update();
-})();
+});
 // Screens gallery: mouse drag scrolls it (touch scrolls natively); click or Enter opens a screenshot full size.
 (function(){var lb=document.getElementById('lb'),big=lb&&lb.querySelector('img');if(!lb||!lb.showModal)return;
   function open(m){big.src=m.currentSrc||m.src;big.alt=m.alt;lb.showModal()}window.openShot=open;

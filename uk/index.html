@@ -229,11 +229,12 @@ footer a:hover{color:var(--text)}
 @media(min-width:721px){
   .clients article{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;min-width:0}
 }
-.gram-shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
-.gram-shots picture{flex:0 0 100%;scroll-snap-align:start}
-.clients .gram-shots img{aspect-ratio:1100/800;margin:0;box-shadow:none}
-.gram-shots + .dots{margin:4px 0 10px}
-@media(max-width:720px){.gram-shots{max-width:310px;margin:auto}.clients .gram-shots img{aspect-ratio:393/852}}
+.preview-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.preview-strip picture{min-width:0;flex:0 0 100%;scroll-snap-align:start}
+.previews .preview-strip img{margin:0;box-shadow:none}
+.clients .preview-strip img{aspect-ratio:1100/800}
+.preview-strip + .dots{margin:4px 0 10px}
+@media(max-width:720px){.clients .preview-strip{max-width:310px;margin:auto}.clients .preview-strip img{aspect-ratio:393/852}}
 .previews img{margin-bottom:20px;object-position:top}
 .previews p,.previews figcaption,.drive p{color:var(--muted)}
 .drive{background:#0d141c;color:white;padding:28px;border-radius:22px;margin-bottom:32px}
@@ -444,7 +445,7 @@ footer a:hover{color:var(--text)}
         </article>
         <article>
           <div>
-            <div class="gram-shots">
+            <div class="preview-strip">
               <picture>
                 <source media="(max-width:720px)" type="image/webp" srcset="../img/showcase/gram/mobile-world.webp">
                 <source media="(max-width:720px)" srcset="../img/showcase/gram/mobile-world.jpg">
@@ -512,9 +513,14 @@ footer a:hover{color:var(--text)}
           <p>Ухиляйтеся від ударів Регента, збирайте здобич і посилюйте героя в цій екшн-RPG без інтернету.</p>
         </article>
         <article>
-          <img loading="lazy" src="../img/showcase/library.webp" alt="Ora Blu й Ash Crown у бібліотеці на Mac">
+          <div class="preview-strip">
+            <picture><img class="zoom" loading="lazy" src="../img/showcase/arcade-store.webp" alt="Вебмагазин TON Arcade із трьома іграми"></picture>
+            <picture><img class="zoom" loading="lazy" src="../img/showcase/arcade-game.webp" alt="Трейлер Ora Blu, ціна в TON і кнопка купівлі"></picture>
+            <picture><img class="zoom" loading="lazy" src="../img/showcase/arcade-profile.webp" alt="Профіль із балансом гаманця та QR-кодом для отримання TON"></picture>
+          </div>
+          <div class="dots"></div>
           <h3>TON Arcade</h3>
-          <p>У розробці для macOS та iOS. Запускайте обидві гри з однієї бібліотеки й порівнюйте результати, перевірені за записами проходжень.</p>
+          <p>Грайте в браузері й купуйте ігри за TON в основній мережі. Увійдіть за адресою електронної пошти через Turnkey або під’єднайте гаманець Viper за нативним протоколом TON QUIC. Щоб перевірити результат, TON Arcade відтворює кожну партію.</p>
         </article>
       </div>
     </div>
@@ -643,9 +649,9 @@ footer a:hover{color:var(--text)}
   st.addEventListener('click',function(){if(!moved&&window.openShot)openShot(im[i])});
   document.readyState==='complete'?load():addEventListener('load',load);  // devices 2-5 load after the page
   w.querySelector('.dots').classList.add('live');run()})();
-// Vipergram screenshots support both native swiping and direct selection.
-(function(){
-  const strip=document.querySelector('.gram-shots'), dots=strip.nextElementSibling;
+// Екраниhot galleries support both native swiping and direct selection.
+document.querySelectorAll('.preview-strip').forEach(strip=>{
+  const dots=strip.nextElementSibling;
   const buttons=Array.from(strip.querySelectorAll('img'), (image,i)=>{
     const button=document.createElement('button');
     button.type='button';
@@ -661,7 +667,7 @@ footer a:hover{color:var(--text)}
   strip.addEventListener('scroll',update);
   dots.classList.add('live');
   update();
-})();
+});
 // Екрани gallery: mouse drag scrolls it (touch scrolls natively); click or Enter opens a screenshot full size.
 (function(){var lb=document.getElementById('lb'),big=lb&&lb.querySelector('img');if(!lb||!lb.showModal)return;
   function open(m){big.src=m.currentSrc||m.src;big.alt=m.alt;lb.showModal()}window.openShot=open;
