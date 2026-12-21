@@ -61,7 +61,7 @@ def page(template, en, t, folder, code):
         html = html.replace(en[k], t[k])
     html = html.replace('<html lang="en">', '<html lang="%s">' % code, 1)
     if folder:
-        for attr in ('src="', 'href="', 'data-lottie="'):
+        for attr in ('src="', 'poster="', 'href="', 'data-lottie="'):
             for d in ("img/", "lotties/", "js/"):
                 html = html.replace(attr + d, attr + up + d)
     html = html.replace('"three": "./js/', '"three": "%sjs/' % (up or "./"))  # import map (js/devices3d.js resolves the rest itself)

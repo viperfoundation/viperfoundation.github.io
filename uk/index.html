@@ -221,6 +221,30 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;font-size:14px;color
 footer .cols{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:16px}
 footer a{color:var(--muted)}
 footer a:hover{color:var(--text)}
+
+#web,#games,#socials{scroll-margin-top:60px}
+.previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.previews img,.previews video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);background:#101717;object-fit:cover}
+.clients img{aspect-ratio:1.45}
+.previews img{margin-bottom:20px;object-position:top}
+.previews p,.previews figcaption,.drive p{color:var(--muted)}
+.drive{background:#0d141c;color:white;padding:28px;border-radius:22px;margin-bottom:32px}
+.drive h3{font-size:28px}
+.drive p,.drive figcaption{color:#c6d3df}
+.drive p{max-width:72ch;margin-bottom:22px}
+.drive figure{margin:0;min-width:0}
+.drive figcaption{font-size:14px;margin-top:10px}
+.networks{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:720px){.previews{grid-template-columns:1fr}.drive{padding:18px}}
+.x-title{margin:40px 0 18px}
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.posts a{display:block;background:var(--card);color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:18px;padding:0 18px 20px;overflow:hidden;box-shadow:var(--shadow);font-weight:600}
+.posts a:is(:hover,:focus-visible){border-color:var(--accent)}
+.posts time{display:block;color:var(--muted);font-size:14px;font-weight:400;margin:16px 0 6px}
+.posts time::after{content:"↗";float:right}
+.posts img{width:calc(100% + 36px);max-width:none;margin:0 -18px;aspect-ratio:1.86;object-fit:contain;background:#000}
+@media(max-width:800px){.posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.posts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;gap:14px}.posts a{flex:0 0 86%;scroll-snap-align:center}}
 </style>
 </head>
 <body>
@@ -397,6 +421,111 @@ footer a:hover{color:var(--text)}
     </div>
   </section>
 
+  <section id="web">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Viper у браузері</div>
+        <h2>Один профіль, дві вкладки</h2>
+        <p>Незабаром. Обидва вебклієнти використовують ту саму мережу Viper й ті самі ключі, що й застосунки.</p>
+      </div>
+      <div class="previews clients">
+        <article>
+          <img loading="lazy" src="../img/showcase/messenger.webp" alt="Екран входу в Messenger">
+          <h3>Viper Messenger web</h3>
+          <p>Продовжуйте розмову на комп'ютері без встановлення застосунку. Повідомлення йдуть напряму через TON, а якщо з'єднатися не вдається, через ретранслятор.</p>
+        </article>
+        <article>
+          <img loading="lazy" src="../img/showcase/gram.webp" alt="Захід сонця в публічній стрічці Vipergram">
+          <h3>Vipergram web</h3>
+          <p>Переглядайте публічні дописи й діліться фото з комп'ютера. Входьте за допомогою електронної пошти через Turnkey.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="games">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow">Уже можна грати в тестових збірках</div>
+        <h2>Ігри Viper</h2>
+      </div>
+      <article class="drive">
+        <h3>Ora Blu</h3>
+        <p>Поєднуйте заноси на засніженій нічній трасі. Катайтеся наодинці або кличте друзів. Гра на Three.js з експериментальним мережевим режимом через TON.</p>
+        <div class="previews">
+          <figure>
+            <video controls playsinline preload="none" poster="../img/showcase/chase.webp" src="../img/showcase/chase.mp4" aria-labelledby="chase-label"></video>
+            <figcaption id="chase-label">Вигляд ззаду</figcaption>
+          </figure>
+          <figure>
+            <video controls playsinline preload="none" poster="../img/showcase/cockpit.webp" src="../img/showcase/cockpit.mp4" aria-labelledby="cockpit-label"></video>
+            <figcaption id="cockpit-label">Вигляд із салону</figcaption>
+          </figure>
+        </div>
+      </article>
+      <div class="previews">
+        <article>
+          <img loading="lazy" src="../img/showcase/ash.webp" alt="Двобій із Попелястим Регентом">
+          <h3>Ash Crown</h3>
+          <p>Ухиляйтеся від ударів Регента, збирайте здобич і посилюйте героя в цій екшн-RPG без інтернету.</p>
+        </article>
+        <article>
+          <img loading="lazy" src="../img/showcase/library.webp" alt="Ora Blu й Ash Crown у бібліотеці на Mac">
+          <h3>TON Arcade</h3>
+          <p>У розробці для macOS та iOS. Запускайте обидві гри з однієї бібліотеки й порівнюйте результати, перевірені за записами проходжень.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="socials">
+    <div class="wrap">
+      <div class="head">
+        <h2>Наші соцмережі</h2>
+        <p>Стежте за релізами в Telegram, дивіться демонстрації в Instagram і досліджуйте код на GitHub.</p>
+      </div>
+      <div class="networks">
+        <a class="btn ghost" href="https://t.me/viperfoundation">Telegram ↗</a>
+        <a class="btn ghost" href="https://www.instagram.com/viperlaboratory/">Instagram ↗</a>
+        <a class="btn ghost" href="https://github.com/viperfoundation">GitHub ↗</a>
+        <a class="btn ghost" href="https://x.com/dsgnrvd">X · @dsgnrvd ↗</a>
+      </div>
+      <h3 class="x-title">Головне в X</h3>
+      <div class="posts">
+        <a href="https://x.com/dsgnrvd/status/2134428916693848413">
+          <img loading="lazy" src="../img/showcase/x-car.webp" alt="">
+          <time datetime="2026-12-19">2026-12-19</time>
+          Перша автівка для нашої гри. Модель створили з нуля.
+        </a>
+        <a href="https://x.com/dsgnrvd/status/2134426130245718248">
+          <img loading="lazy" src="../img/showcase/x-model.webp" alt="">
+          <time datetime="2026-12-19">2026-12-19</time>
+          Viper 1.5.38 завантажує мовну модель із TON і запускає її на вашому пристрої.
+        </a>
+        <a href="https://x.com/dsgnrvd/status/2134102870802989529">
+          <img loading="lazy" src="../img/showcase/x-email.webp" alt="">
+          <time datetime="2026-12-19">2026-12-19</time>
+          Новий спосіб входу у Vipergram за допомогою електронної пошти через Turnkey.
+        </a>
+        <a href="https://x.com/dsgnrvd/status/2134075401626321271">
+          <img loading="lazy" src="../img/showcase/x-launch.webp" alt="">
+          <time datetime="2026-12-18">2026-12-18</time>
+          Вийшов Vipergram зі стрічкою в хронологічному порядку.
+        </a>
+        <a href="https://x.com/dsgnrvd/status/2131591999027577035">
+          <img loading="lazy" src="../img/showcase/x-browser.webp" alt="">
+          <time datetime="2026-12-12">2026-12-12</time>
+          Apple схвалила Viper Browser за десять годин. Сайти TON тепер доступні на iPhone.
+        </a>
+        <a href="https://x.com/dsgnrvd/status/2130861203018932693">
+          <img loading="lazy" src="../img/showcase/x-agents.webp" alt="">
+          <time datetime="2026-12-10">2026-12-10</time>
+          Як ми створюємо Viper Messenger. Погляньте, як ШІ-агенти будують карту проєкту.
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section class="cta">
     <div class="wrap">
       <div class="lot" data-lottie="../lotties/noto/onb_snake.json" aria-hidden="true">🐍</div>
@@ -415,6 +544,9 @@ footer a:hover{color:var(--text)}
   <div class="wrap">
     <div class="cols">
       <a href="https://apps.apple.com/ua/app/viper-messenger/id6754181968" target="_blank" rel="noopener">App Store</a>
+      <a href="#web">Viper у браузері</a>
+      <a href="#games">Ігри Viper</a>
+      <a href="#socials">Наші соцмережі</a>
       <a href="https://t.me/viperfoundation">Telegram</a>
       <a href="https://www.instagram.com/viperlaboratory/" target="_blank" rel="noopener">Instagram</a>
       <a href="https://github.com/viperfoundation/Viper">GitHub</a>
