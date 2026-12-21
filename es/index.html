@@ -226,6 +226,14 @@ footer a:hover{color:var(--text)}
 .previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .previews img,.previews video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);background:#101717;object-fit:cover}
 .clients img{aspect-ratio:1.45}
+@media(min-width:721px){
+  .clients article{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;min-width:0}
+}
+.gram-shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.gram-shots picture{flex:0 0 100%;scroll-snap-align:start}
+.clients .gram-shots img{aspect-ratio:1100/800;margin:0;box-shadow:none}
+.gram-shots + .dots{margin:4px 0 10px}
+@media(max-width:720px){.gram-shots{max-width:310px;margin:auto}.clients .gram-shots img{aspect-ratio:393/852}}
 .previews img{margin-bottom:20px;object-position:top}
 .previews p,.previews figcaption,.drive p{color:var(--muted)}
 .drive{background:#0d141c;color:white;padding:28px;border-radius:22px;margin-bottom:32px}
@@ -435,7 +443,41 @@ footer a:hover{color:var(--text)}
           <p>Sigue la conversación en tu computadora sin instalar nada. Los mensajes viajan de un dispositivo a otro por TON. Si falla la conexión directa, pasan por un servidor de retransmisión.</p>
         </article>
         <article>
-          <img loading="lazy" src="../img/showcase/gram.webp" alt="Atardecer en el feed público de Vipergram">
+          <div>
+            <div class="gram-shots">
+              <picture>
+                <source media="(max-width:720px)" type="image/webp" srcset="../img/showcase/gram/mobile-world.webp">
+                <source media="(max-width:720px)" srcset="../img/showcase/gram/mobile-world.jpg">
+                <source type="image/webp" srcset="../img/showcase/gram/desktop-world.webp">
+                <img class="zoom" loading="lazy" src="../img/showcase/gram/desktop-world.jpg" alt="Una carrera nocturna en la nieve en el feed mundial de Vipergram">
+              </picture>
+              <picture>
+                <source media="(max-width:720px)" type="image/webp" srcset="../img/showcase/gram/mobile-post.webp">
+                <source media="(max-width:720px)" srcset="../img/showcase/gram/mobile-post.jpg">
+                <source type="image/webp" srcset="../img/showcase/gram/desktop-post.webp">
+                <img class="zoom" loading="lazy" src="../img/showcase/gram/desktop-post.jpg" alt="Publicación de Vipergram con una captura de un juego de carreras y botones de reacción">
+              </picture>
+              <picture>
+                <source media="(max-width:720px)" type="image/webp" srcset="../img/showcase/gram/mobile-full.webp">
+                <source media="(max-width:720px)" srcset="../img/showcase/gram/mobile-full.jpg">
+                <source type="image/webp" srcset="../img/showcase/gram/desktop-full.webp">
+                <img class="zoom" loading="lazy" src="../img/showcase/gram/desktop-full.jpg" alt="Video de carreras a pantalla completa en Vipergram">
+              </picture>
+              <picture>
+                <source media="(max-width:720px)" type="image/webp" srcset="../img/showcase/gram/mobile-profile.webp">
+                <source media="(max-width:720px)" srcset="../img/showcase/gram/mobile-profile.jpg">
+                <source type="image/webp" srcset="../img/showcase/gram/desktop-profile.webp">
+                <img class="zoom" loading="lazy" src="../img/showcase/gram/desktop-profile.jpg" alt="Perfil público de Vipergram con una cuadrícula de publicaciones">
+              </picture>
+              <picture>
+                <source media="(max-width:720px)" type="image/webp" srcset="../img/showcase/gram/mobile-email.webp">
+                <source media="(max-width:720px)" srcset="../img/showcase/gram/mobile-email.jpg">
+                <source type="image/webp" srcset="../img/showcase/gram/desktop-email.webp">
+                <img class="zoom" loading="lazy" src="../img/showcase/gram/desktop-email.jpg" alt="Inicio de sesión en Vipergram con la opción de continuar por correo electrónico y el campo vacío">
+              </picture>
+            </div>
+            <div class="dots"></div>
+          </div>
           <h3>Vipergram web</h3>
           <p>Explora publicaciones públicas y comparte fotos desde tu computadora. Inicia sesión con tu correo a través de Turnkey.</p>
         </article>
@@ -601,6 +643,25 @@ footer a:hover{color:var(--text)}
   st.addEventListener('click',function(){if(!moved&&window.openShot)openShot(im[i])});
   document.readyState==='complete'?load():addEventListener('load',load);  // devices 2-5 load after the page
   w.querySelector('.dots').classList.add('live');run()})();
+// Vipergram screenshots support both native swiping and direct selection.
+(function(){
+  const strip=document.querySelector('.gram-shots'), dots=strip.nextElementSibling;
+  const buttons=Array.from(strip.querySelectorAll('img'), (image,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-label',image.alt);
+    button.onclick=()=>strip.scrollLeft=i*strip.clientWidth;
+    dots.append(button);
+    return button;
+  });
+  function update(){
+    const active=Math.round(strip.scrollLeft/strip.clientWidth);
+    buttons.forEach((button,i)=>i===active ? button.setAttribute('aria-current','true') : button.removeAttribute('aria-current'));
+  }
+  strip.addEventListener('scroll',update);
+  dots.classList.add('live');
+  update();
+})();
 // Pantallas gallery: mouse drag scrolls it (touch scrolls natively); click or Enter opens a screenshot full size.
 (function(){var lb=document.getElementById('lb'),big=lb&&lb.querySelector('img');if(!lb||!lb.showModal)return;
   function open(m){big.src=m.currentSrc||m.src;big.alt=m.alt;lb.showModal()}window.openShot=open;
