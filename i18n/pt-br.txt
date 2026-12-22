@@ -166,3 +166,6 @@ highlight_email = Agora dá para entrar no Vipergram com seu e-mail pelo Turnkey
 highlight_launch = O Vipergram chegou com um feed em ordem cronológica.
 highlight_browser = A Apple aprovou o Viper Browser em dez horas. Os sites TON chegaram ao iPhone.
 highlight_agents = Por dentro do Viper Messenger. Veja como nossos agentes de IA mapeiam o projeto.
+
+# Section links
+linkCopied = data-ok="Link copiado"

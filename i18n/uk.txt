@@ -166,3 +166,6 @@ highlight_email = Новий спосіб входу у Vipergram за допо�
 highlight_launch = Вийшов Vipergram зі стрічкою в хронологічному порядку.
 highlight_browser = Apple схвалила Viper Browser за десять годин. Сайти TON тепер доступні на iPhone.
 highlight_agents = Як ми створюємо Viper Messenger. Погляньте, як ШІ-агенти будують карту проєкту.
+
+# Section links
+linkCopied = data-ok="Посилання скопійовано"
