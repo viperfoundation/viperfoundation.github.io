@@ -108,8 +108,6 @@ b_mac_title = Un pequeño escritorio de Mac con Viper Messenger y Viper Browser:
 b_ios_title = Una pequeña pantalla de inicio de iPhone con Viper Messenger y Viper Browser: toca un ícono
 b_poster = Una laptop y un teléfono juntos, ambos con Viper Browser mostrando vipermessenger.ton; en la laptop, Viper Messenger está abierto detrás
 b_bar = Arrastra para girar. Las pantallas funcionan: abre las apps desde el Dock y la pantalla de inicio. Son una recreación para esta página; las apps reales están en el App Store.
-b_open = Abrir la tapa
-b_close = Cerrar la tapa
 b_alt1 = Viper Browser en iPhone mostrando vipermessenger.ton
 b_cap1 = vipermessenger.ton en iPhone
 b_alt2 = La barra de direcciones de Viper Browser con favoritos y sitios TON visitados recientemente
@@ -119,6 +117,7 @@ b_cap3 = Pestañas con vista previa
 b_alt4 = Viper Browser en una Mac mostrando vipermessenger.ton
 b_cap4 = La versión para Mac, en App Review
 b_note = Pantallas reales: Viper Browser 1.0 en iPhone y la versión para Mac.
+b_back = hidden data-f="">Volver</button>
 b_foot_src = >Código fuente de Viper Browser</a>
 # Vipergram section
 vg_h = Publica fotos sin anuncios ni algoritmos
@@ -133,3 +132,37 @@ vg_cap3 = Cada edición, firmada
 vg_alt4 = La pantalla de nueva publicación con recorte, brillo y contraste
 vg_cap4 = Recorta y publica
 vg_shots = Pantallas reales: Vipergram 1.0 en iPhone, con publicaciones de ejemplo.
+
+
+# Web, games and community
+webTitle = Viper en la web
+webLead = Una identidad, dos pestañas
+webDesc = Próximamente. Ambos clientes web usan la misma red Viper y las mismas claves que las apps.
+msgDesc = Sigue la conversación en tu computadora sin instalar nada. Los mensajes viajan de un dispositivo a otro por TON. Si falla la conexión directa, pasan por un servidor de retransmisión.
+gramDesc = Explora publicaciones públicas y comparte fotos desde tu computadora. Inicia sesión con tu correo a través de Turnkey.
+msgAlt = Inicio de sesión en Messenger
+gramAlt = Una carrera nocturna en la nieve en el feed mundial de Vipergram
+gramPostAlt = Publicación de Vipergram con una captura de un juego de carreras y botones de reacción
+gramFullAlt = Video de carreras a pantalla completa en Vipergram
+gramProfileAlt = Perfil público de Vipergram con una cuadrícula de publicaciones
+gramEmailAlt = Inicio de sesión en Vipergram con la opción de continuar por correo electrónico y el campo vacío
+gamesTitle = Juegos de Viper
+gameStatus = Ya se pueden jugar en versiones de prueba
+drift = Encadena derrapes en una carretera nevada de noche. Maneja a solas o invita a tus amigos. Hecho con Three.js y multijugador experimental por TON.
+chaseView = Cámara de seguimiento
+cockpitView = Vista desde la cabina
+ashDesc = Esquiva los ataques del Regente, recoge el botín y mejora a tu héroe en este RPG de acción sin conexión.
+arcadeDesc = Juega en tu navegador y compra juegos con TON en la red principal. Inicia sesión con tu correo electrónico a través de Turnkey o conecta tu billetera Viper mediante el protocolo nativo TON QUIC. TON Arcade reproduce cada partida para verificar tu puntaje.
+ashAlt = Duelo con el Regente de las Cenizas
+arcadeStoreAlt = Tienda web de TON Arcade con tres juegos
+arcadeGameAlt = Tráiler de Ora Blu, precio en TON y botón de compra
+arcadeProfileAlt = Perfil con saldo de la billetera y código QR para recibir TON
+socialTitle = Nuestras redes
+socialLead = Sigue los lanzamientos en Telegram, mira demos en Instagram o explora el código en GitHub.
+highlight_xTitle = Lo más destacado en X
+highlight_car = El primer auto de nuestro juego, modelado desde cero.
+highlight_model = Viper 1.5.38 descarga un modelo de lenguaje desde TON y lo ejecuta en tu dispositivo.
+highlight_email = Una nueva forma de entrar a Vipergram con tu correo a través de Turnkey.
+highlight_launch = Llega Vipergram con publicaciones en orden cronológico.
+highlight_browser = Apple aprobó Viper Browser en diez horas. Los sitios TON llegan al iPhone.
+highlight_agents = Así creamos Viper Messenger. Mira cómo nuestros agentes de IA trazan el mapa del proyecto.

@@ -108,8 +108,6 @@ b_mac_title = Маленький рабочий стол Mac с Viper Messenger 
 b_ios_title = Маленький экран «Домой» iPhone с Viper Messenger и Viper Browser: коснитесь значка
 b_poster = Ноутбук и телефон рядом, на обоих Viper Browser с открытым vipermessenger.ton; на ноутбуке за ним открыт Viper Messenger
 b_bar = Потяните, чтобы повернуть. Экраны живые: откройте приложения из Dock и с экрана «Домой». Это воссоздание для этой страницы; настоящие приложения — в App Store.
-b_open = Открыть крышку
-b_close = Закрыть крышку
 b_alt1 = Viper Browser на iPhone открыл vipermessenger.ton
 b_cap1 = vipermessenger.ton на iPhone
 b_alt2 = Адресная строка Viper Browser с избранным и недавно открытыми сайтами TON
@@ -119,6 +117,7 @@ b_cap3 = Вкладки с превью
 b_alt4 = Viper Browser на Mac открыл vipermessenger.ton
 b_cap4 = Версия для Mac, на App Review
 b_note = Настоящие экраны: Viper Browser 1.0 на iPhone и сборка для Mac.
+b_back = hidden data-f="">Назад</button>
 b_foot_src = >Исходный код Viper Browser</a>
 # Vipergram section
 vg_h = Публикуйте фото без рекламы и алгоритмов
@@ -133,3 +132,37 @@ vg_cap3 = Каждая правка подписана
 vg_alt4 = Экран нового поста с кадрированием, яркостью и контрастом
 vg_cap4 = Кадрируйте и публикуйте
 vg_shots = Настоящие экраны: Vipergram 1.0 на iPhone, с примерами постов.
+
+
+# Web, games and community
+webTitle = Viper в браузере
+webLead = Один профиль, две вкладки
+webDesc = Скоро. В браузере оба сервиса используют ту же сеть Viper и те же ключи, что и приложения.
+msgDesc = Продолжайте переписку на компьютере без установки приложения. Сообщения идут напрямую через TON, а если соединиться не удается, через ретранслятор.
+gramDesc = Читайте открытые публикации и делитесь фото с компьютера. Для входа по электронной почте используйте Turnkey.
+msgAlt = Экран входа в Messenger
+gramAlt = Ночной заезд по снегу в мировой ленте Vipergram
+gramPostAlt = Публикация в Vipergram со скриншотом гонки и кнопками реакций
+gramFullAlt = Гонка на видео в полноэкранном режиме Vipergram
+gramProfileAlt = Открытый профиль Vipergram с сеткой публикаций
+gramEmailAlt = Вход в Vipergram по электронной почте с пустым полем для адреса
+gamesTitle = Игры Viper
+gameStatus = Уже можно играть в тестовых сборках
+drift = Переходите из заноса в занос на заснеженной ночной трассе. Катайтесь в одиночку или зовите друзей. Игра на Three.js с экспериментальным мультиплеером через TON.
+chaseView = Вид сзади
+cockpitView = Вид из салона
+ashDesc = Уклоняйтесь от ударов Регента, собирайте добычу и усиливайте героя в этой экшен-RPG без интернета.
+arcadeDesc = Играйте в браузере и покупайте игры за TON в основной сети. Войдите по электронной почте через Turnkey или подключите кошелёк Viper по нативному протоколу TON QUIC. Для проверки результата TON Arcade воспроизводит каждую партию.
+ashAlt = Поединок с Пепельным Регентом
+arcadeStoreAlt = Веб-магазин TON Arcade с тремя играми
+arcadeGameAlt = Трейлер Ora Blu, цена в TON и кнопка покупки
+arcadeProfileAlt = Профиль с балансом кошелька и QR-кодом для получения TON
+socialTitle = Наши соцсети
+socialLead = Следите за релизами в Telegram, смотрите демо в Instagram и изучайте код на GitHub.
+highlight_xTitle = Главное в X
+highlight_car = Первая машина для нашей игры. Модель сделали с нуля.
+highlight_model = Viper 1.5.38 загружает языковую модель из TON и запускает ее на вашем устройстве.
+highlight_email = Новый способ входа в Vipergram по электронной почте через Turnkey.
+highlight_launch = Вышел Vipergram с лентой в хронологическом порядке.
+highlight_browser = Apple одобрила Viper Browser за десять часов. Теперь сайты TON доступны на iPhone.
+highlight_agents = Как мы создаем Viper Messenger. Посмотрите, как ИИ-агенты строят карту проекта.
