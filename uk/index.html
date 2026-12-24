@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../img/viper-eye-180.png">
 <link rel="preload" as="image" href="../img/ecosystem/eco-wide.webp" media="(min-width:821px)" fetchpriority="high">
 <link rel="preload" as="image" href="../img/ecosystem/eco-tall.webp" media="(max-width:820px)" fetchpriority="high">
-<link rel="modulepreload" href="../js/eco.js">
-<link rel="preload" as="script" href="../js/lottie-web-5.12.2/lottie_light.min.js">
-<link rel="preload" as="fetch" href="../lotties/eco/eco-wide.json" crossorigin media="(min-width:821px)">
-<link rel="preload" as="fetch" href="../lotties/eco/eco-tall.json" crossorigin media="(max-width:820px)">
+<link rel="modulepreload" href="../js/eco.js" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" as="script" href="../js/lottie-web-5.12.2/lottie_light.min.js" media="(prefers-reduced-motion: reduce)">
+<link rel="preload" as="fetch" href="../lotties/eco/eco-wide.json" crossorigin media="(min-width:821px) and (prefers-reduced-motion: reduce)">
+<link rel="preload" as="fetch" href="../lotties/eco/eco-tall.json" crossorigin media="(max-width:820px) and (prefers-reduced-motion: reduce)">
 <!--i18n:links-->
 <link rel="canonical" href="https://viperfoundation.io/uk/">
 <link rel="alternate" hreflang="en" href="https://viperfoundation.io/">
@@ -113,9 +113,10 @@ html:not([lang=en]) .hero h1{font-size:clamp(36px,4vw,66px)}
 .hero .lead{margin-bottom:34px}
 .hero .small{margin-top:18px}
 .eco{position:absolute;z-index:1;top:0;bottom:0;left:42%;right:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.eco-lot,.eco-pic{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 100%),linear-gradient(0deg,transparent 0,#000 16%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(0deg,transparent 0,#000 16%,#000 94%,transparent);mask-composite:intersect}
+.eco-lot,.eco-pic,.eco-gl{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 100%),linear-gradient(0deg,transparent 0,#000 16%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(0deg,transparent 0,#000 16%,#000 94%,transparent);mask-composite:intersect}
 .eco.drag{cursor:grabbing}
 .eco-lot{position:absolute;inset:0;overflow:hidden}
+.eco-gl{position:absolute;inset:0;width:100%;height:100%}
 .eco-lot>svg{position:absolute;left:0;top:50%;width:100%!important;height:auto!important;translate:0 -50%} /* lottie sets 100% x 100%: keep the poster's box instead */
 .eco-pic{position:absolute;inset:0;overflow:hidden;transition:opacity .3s}
 .eco-poster{position:absolute;left:0;top:50%;width:100%;height:auto;translate:0 -50%} /* the scene's lens spans the width: same view as the Lottie at any height */
@@ -128,8 +129,8 @@ html:not([lang=en]) .hero h1{font-size:clamp(36px,4vw,66px)}
 @keyframes eco-in{from{opacity:0}}
 @media (max-width:820px){
   .hero{display:block;min-height:0}
-  .eco{position:relative;left:auto;right:auto;aspect-ratio:9/10;margin:0 calc(-1*var(--m))}
-  .eco-lot,.eco-pic{-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 22%,#000 92%,transparent);mask-image:linear-gradient(0deg,transparent 0,#000 22%,#000 92%,transparent);-webkit-mask-composite:source-over;mask-composite:add}
+  .eco{position:relative;left:auto;right:auto;aspect-ratio:9/10} /* a child of the full-bleed hero, not of .wrap: no negative margin */
+  .eco-lot,.eco-pic,.eco-gl{-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 22%,#000 92%,transparent);mask-image:linear-gradient(0deg,transparent 0,#000 22%,#000 92%,transparent);-webkit-mask-composite:source-over;mask-composite:add}
   .hero .wrap{pointer-events:auto}
   .hero-copy{padding:0 0 40px;margin-top:-64px;position:relative}
   .hero .ctas .btn.primary{flex:1 1 100%}
@@ -683,12 +684,17 @@ footer p+p{margin-top:6px}
       t.addEventListener('keydown',function(e){var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(k){e.preventDefault();sel(tabs[(i+k+tabs.length)%tabs.length].getAttribute('aria-controls'),true)}})});
     function fromHash(){var id=location.hash.slice(1);if(tabs.some(function(t){return t.getAttribute('aria-controls')===id})){sel(id);document.getElementById('open-ton').scrollIntoView()}}
     sel('browser');fromHash();addEventListener('hashchange',fromHash)}
-  // Ecosystem (Lottie): the poster (its frame 0) paints first; the player and the animation, already preloaded, start right after.
-  // With reduced motion it loads too but stays on frame 0, so the product cards still answer hover and tap.
+  // Ecosystem: the poster paints first. With WebGL and motion allowed the live 3D scene (js/ecosystem3d.min.js, three.js
+  // shared with the devices bundle) loads once the page has loaded and fades in over the poster on its first frame.
+  // Reduced motion or no WebGL: the Lottie (js/eco.js, preloaded only for reduced motion) stays on frame 0 = the poster,
+  // so the product cards still answer hover and tap.
   var eco=document.getElementById('eco'),gl=false;
-  if(eco)requestAnimationFrame(function(){setTimeout(function(){
-    import(new URL(eco.dataset.src,document.baseURI).href).catch(function(e){console.warn('Ecosystem:',e)})})});
   try{var c=document.createElement('canvas');gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
+  if(eco){var src=new URL(eco.dataset.src,document.baseURI),live=gl&&!still;
+    if(live)src=new URL('ecosystem3d.min.js',src);
+    var go=function(){import(src.href).catch(function(e){console.warn('Ecosystem:',e)})};
+    if(!live)requestAnimationFrame(function(){setTimeout(go)});
+    else if(document.readyState==='complete')setTimeout(go);else addEventListener('load',function(){setTimeout(go)})}
   // Viper Browser devices: the bundle loads when the stage comes near (it starts itself when on screen).
   var d3=document.getElementById('d3');
   if(d3&&gl&&!still&&io){var dio=new IntersectionObserver(function(es){if(es[0].isIntersecting){dio.disconnect();

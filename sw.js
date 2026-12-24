@@ -1,11 +1,12 @@
-// Keeps the heavy parts on the device: the hero Lottie and its player, the Viper Browser 3D bundle and scene, and their posters come from this cache on every visit
+// Keeps the heavy parts on the device: the hero 3D bundle and scene, its Lottie and player, the Viper Browser 3D bundle and scene, and their posters come from this cache on every visit
 // after the first. Pages go to the network first (a copy is kept for offline). Same origin only; nothing else is touched.
 // VERSION is a hash of the cached files, written by i18n/build.py: a deploy that changes them installs a new worker,
 // which takes over at once and deletes the old cache, so an old worker can never pin an old site.
-const VERSION = "f26df81bace6";
+const VERSION = "699862c3fdc4";
 const CACHE = "vf-3d-" + VERSION, PAGES = "vf-pages";
 const ASSETS = ["js/eco.js", "js/lottie-web-5.12.2/lottie_light.min.js", "lotties/eco/eco-wide.json", "lotties/eco/eco-tall.json",
-  "img/ecosystem/eco-wide.webp", "img/ecosystem/eco-tall.webp", "js/devices3d.min.js", "3d/devices.glb", "img/browser/showcase.webp"]
+  "img/ecosystem/eco-wide.webp", "img/ecosystem/eco-tall.webp", "js/ecosystem3d.min.js", "js/three3d-chunk.js", "3d/ecosystem.glb",
+  "js/devices3d.min.js", "3d/devices.glb", "img/browser/showcase.webp"]
   .map((p) => new URL(p, self.registration.scope).href);
 
 self.addEventListener("install", (e) => {
