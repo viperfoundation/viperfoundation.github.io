@@ -143,6 +143,7 @@ async function start() {
 
   // Card next to the product: a copy of its card from the list (a real link).
   let tip = null, hot = null, pinned = false;
+  const layer = document.createElement("div"); layer.className = "eco-tips"; document.body.append(layer);
   function show(n, withTip) {
     hot = n;
     cards.forEach((c) => c.classList.toggle("on", !!n && c === n.card));
@@ -153,7 +154,8 @@ async function start() {
       tip.removeAttribute("id"); tip.removeAttribute("style"); // a compact card: no bento sizing, no duplicate id
       tip.querySelectorAll(".peek").forEach((e) => e.remove());
       tip.tabIndex = -1; // the same link is in the list for keyboard users
-      stage.append(tip);
+      layer.append(tip); // a body-level layer above the headline and the header
+      place(); // in its spot from the first frame
     }
     stage.style.cursor = n ? "pointer" : "";
   }
@@ -164,7 +166,10 @@ async function start() {
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
     let best = null, d = Infinity;
-    for (const n of nodes) { const h = ray.intersectObject(n.o, true)[0]; if (h && h.distance < d) { d = h.distance; best = n; } }
+    for (const n of nodes) { // the product's invisible bubble counts, not only its mesh
+      if (ray.ray.distanceSqToPoint(n.c) > n.rs * n.rs) continue;
+      const h = ray.ray.origin.distanceTo(n.c); if (h < d) { d = h; best = n; }
+    }
     return best;
   }
   // Drag spins the ring; on release it keeps the throw and slows down slowly (TAU), back to the idle orbit.
@@ -197,7 +202,7 @@ async function start() {
     const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     if (!inside && !tip) return; // a card in the list may be lighting its product
     const n = inside ? pick(e) : null;
-    if (n !== hot) show(n, true);
+    if (n !== hot) show(n, false); // hover only lights the product and stops the ring; the card opens on a click
   });
   addEventListener("pointerup", (e) => {
     if (x0 === null) return;
@@ -206,10 +211,9 @@ async function start() {
     if (grab) { const g = grab; grab = null; if (performance.now() - gT > 120) g.w.set(0, 0, 0); if (moved) return; } // held still: it stops right there
     if (moved) return;
     const n = pick(e);
-    if (e.pointerType === "mouse" && n) { n.card.click(); return; } // the card is already showing: go where it points
-    pinned = !!n; show(n, true);
+    pinned = !!n; show(n, true); // a click opens the card (its link goes on); a click on empty space closes it
   });
-  stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned) show(null); });
+  stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned && !e.relatedTarget?.closest?.(".eco-tip")) show(null); }); // onto the card is not leaving
   nodes.forEach((n) => {
     const on = () => { pinned = false; show(n, false); }, off = () => { if (hot === n && !tip) show(null); };
     n.card.addEventListener("mouseenter", on); n.card.addEventListener("focus", on);
@@ -243,7 +247,13 @@ async function start() {
   const above = (dy) => toStage(v.copy(hot.o.position).setY(hot.o.position.y + dy * hot.k));
   function place() {
     const [cx, cy] = above(0);
-    if (small) { tip.style.left = "50%"; tip.classList.add("pin"); tip.classList.toggle("up", cy > h / 2); return; } // full width, on the half without the product
+    const sr = stage.getBoundingClientRect(); // the layer is fixed to the viewport: stage coordinates + the stage's offset
+    if (small) { // full width, on the half without the product
+      tip.classList.add("pin"); const up = cy > h / 2;
+      const L = Math.max(sr.left, 0), R = Math.min(sr.right, innerWidth); // the visible part of the stage
+      tip.style.width = R - L - 24 + "px"; tip.style.left = (L + R) / 2 + "px"; tip.style.bottom = "auto";
+      tip.style.top = (up ? sr.top + 12 : sr.bottom - 12 - tip.offsetHeight) + "px"; return;
+    }
     const tw = tip.offsetWidth, th = tip.offsetHeight, [, top] = above(0.75), [, bot] = above(-0.55);
     const d = 0.7 * hot.k * (w / 1080) * 90, [ex, ey] = toStage(core.position), er = Math.min(w, h) * 0.14;
     const fitIn = (l, t) => [Math.max(w * 0.12, Math.min(w - 12 - tw, l)), Math.max(12, Math.min(h - 12 - th, t))]; // clear of the faded edge under the headline
@@ -253,11 +263,12 @@ async function start() {
       const [L, T] = fitIn(l, t), cost = over(L, T, ex - er, ey - er, ex + er, ey + er) * 2 + over(L, T, cx - d, top, cx + d, bot);
       if (!best || cost < best[2]) best = [L, T, cost];
     }
-    tip.style.translate = "0 0"; tip.style.left = best[0] + "px"; tip.style.top = best[1] + "px";
+    tip.style.translate = "0 0"; tip.style.left = sr.left + best[0] + "px"; tip.style.top = sr.top + best[1] + "px";
   }
 
   let on = true;
-  new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on) loop(); }).observe(stage);
+  new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on) loop(); else if (tip) show(null); }).observe(stage);
+  addEventListener("scroll", () => { if (tip) place(); }, { passive: true }); // the card is fixed: follow the stage
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loop(); });
 
   const q = new THREE.Quaternion(), m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
@@ -274,6 +285,7 @@ async function start() {
     const dt = first ? 0 : Math.min((now - last) / 1000, 0.05);
     last = now;
     t += dt;
+    if (hot) vel = 0; // the pointer on a bubble stops the ring, the throw too
     if (x0 === null) { spinTo += vel * dt; vel *= Math.exp(-dt / TAU); } // the throw fades out slowly
     if (!hot && x0 === null) spinTo += dt * 0.09; // the orbit stops while a product is lit
     spin += (spinTo - spin) * Math.min(1, dt * 6);

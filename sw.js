@@ -2,7 +2,7 @@
 // after the first. Pages go to the network first (a copy is kept for offline). Same origin only; nothing else is touched.
 // VERSION is a hash of the cached files, written by i18n/build.py: a deploy that changes them installs a new worker,
 // which takes over at once and deletes the old cache, so an old worker can never pin an old site.
-const VERSION = "4b446d0f6440";
+const VERSION = "2f459a467f48";
 const CACHE = "vf-3d-" + VERSION, PAGES = "vf-pages";
 const ASSETS = ["js/eco.js", "js/lottie-web-5.12.2/lottie_light.min.js", "lotties/eco/eco-wide.json", "lotties/eco/eco-tall.json",
   "img/ecosystem/eco-wide.webp", "img/ecosystem/eco-tall.webp", "js/ecosystem3d.min.js", "js/three3d-chunk.js", "3d/ecosystem.glb",
@@ -11,7 +11,7 @@ const ASSETS = ["js/eco.js", "js/lottie-web-5.12.2/lottie_light.min.js", "lottie
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" }))))); // past the HTTP cache: a new VERSION must not store the old files
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== PAGES).map((k) => caches.delete(k))))
