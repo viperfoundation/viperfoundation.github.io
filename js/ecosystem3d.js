@@ -100,6 +100,47 @@ async function start() {
     scene.add(n.line, n.pulse);
   });
 
+  // Each product has its own invisible sphere: the one drawn round it (its bounding sphere). Drag a product and it
+  // turns inside that sphere like a trackball: the point you grabbed follows the pointer over the sphere (off the
+  // sphere, its edge under the pointer), so where you let go is where it stops. A throw keeps spinning and slows down
+  // slowly. Turning about the sphere's centre, it never leaves the sphere and never leaves its place on the ring.
+  const box = new THREE.Box3(), bs = new THREE.Sphere();
+  nodes.forEach((n) => {
+    n.o.position.set(0, 0, 0); n.o.rotation.set(0, 0, 0); n.o.scale.setScalar(1); n.o.updateMatrixWorld(true);
+    box.setFromObject(n.o).getBoundingSphere(bs);
+    n.cl = bs.center.clone(); n.r0 = bs.radius; // centre in the product's own space, radius at scale 1
+    n.q = new THREE.Quaternion(); n.w = new THREE.Vector3(); n.c = new THREE.Vector3(); n.rs = n.r0; n.slot = new THREE.Vector3();
+  });
+  const DAMP = 2.2, WMAX = 9, oc = new THREE.Vector3(), hitP = new THREE.Vector3(), dq = new THREE.Quaternion(), tmp = new THREE.Vector3();
+  const gP0 = new THREE.Vector3(), gPrev = new THREE.Vector3(), gQ0 = new THREE.Quaternion();
+  let grab = null, gT = 0;
+  function spinFree(n, dt) {
+    if (n === grab) return; // the pointer holds it
+    const w = n.w.length();
+    if (w < 1e-3) return;
+    n.q.premultiply(dq.setFromAxisAngle(tmp.copy(n.w).divideScalar(w), w * dt));
+    n.w.multiplyScalar(Math.exp(-dt / DAMP)); // slows down slowly
+  }
+  // Pointer -> unit direction from the grabbed product's sphere centre to the point under the pointer.
+  function sphereDir(e, out) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const c = grab.c;
+    oc.copy(ray.ray.origin).sub(c);
+    const b = oc.dot(ray.ray.direction), disc = b * b - (oc.lengthSq() - grab.rs * grab.rs);
+    if (disc >= 0) hitP.copy(ray.ray.direction).multiplyScalar(-b - Math.sqrt(disc)).add(ray.ray.origin); // front of the sphere
+    else ray.ray.closestPointToPoint(c, hitP); // outside it: the sphere's edge under the pointer
+    return out.copy(hitP).sub(c).normalize();
+  }
+  function grabTo(e) {
+    sphereDir(e, tmp);
+    grab.q.copy(gQ0).premultiply(dq.setFromUnitVectors(gP0, tmp));
+    const now = performance.now(), ddt = Math.max(now - gT, 1) / 1000, ang = gPrev.angleTo(tmp);
+    if (ang > 1e-5) { oc.crossVectors(gPrev, tmp).normalize().multiplyScalar(ang / ddt); grab.w.lerp(oc, 0.5).clampLength(0, WMAX); }
+    gPrev.copy(tmp); gT = now;
+  }
+
   // Card next to the product: a copy of its card from the list (a real link).
   let tip = null, hot = null, pinned = false;
   function show(n, withTip) {
@@ -119,21 +160,37 @@ async function start() {
 
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), gaze = new THREE.Vector2(), look = new THREE.Vector3();
   function pick(e) {
-    const r = stage.getBoundingClientRect();
+    const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
     let best = null, d = Infinity;
     for (const n of nodes) { const h = ray.intersectObject(n.o, true)[0]; if (h && h.distance < d) { d = h.distance; best = n; } }
     return best;
   }
-  let spin = 0, spinTo = 0, x0 = null, s0 = 0, moved = false;
-  stage.addEventListener("pointerdown", (e) => { if (e.target.closest(".eco-tip")) return; x0 = e.clientX; s0 = spinTo; moved = false; });
+  // Drag spins the ring; on release it keeps the throw and slows down slowly (TAU), back to the idle orbit.
+  let spin = 0, spinTo = 0, x0 = null, s0 = 0, moved = false, vel = 0, lastX = 0, lastT = 0;
+  const TAU = 2.5, VMAX = 3;
+  let y0 = 0;
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".eco-tip")) return;
+    x0 = lastX = e.clientX; y0 = e.clientY; lastT = gT = performance.now(); s0 = spinTo; moved = false; vel = 0;
+    grab = pick(e); if (grab) { grab.w.set(0, 0, 0); sphereDir(e, gP0); gPrev.copy(gP0); gQ0.copy(grab.q); }
+  });
   addEventListener("pointermove", (e) => {
     const r = stage.getBoundingClientRect();
     gaze.set(THREE.MathUtils.clamp((e.clientX - r.left) / r.width - 0.5, -1, 1), THREE.MathUtils.clamp((e.clientY - r.top) / r.height - 0.5, -1, 1));
+    if (x0 !== null && grab) {
+      if (Math.hypot(e.clientX - x0, e.clientY - y0) > 6) { moved = true; stage.classList.add("drag"); }
+      if (moved) grabTo(e);
+      return;
+    }
     if (x0 !== null) {
       const dx = e.clientX - x0;
-      if (Math.abs(dx) > 6) { moved = true; spinTo = s0 + dx * 0.006; stage.classList.add("drag"); }
+      if (Math.abs(dx) > 6) {
+        moved = true; spinTo = s0 + dx * 0.006; stage.classList.add("drag");
+        const now = performance.now(), ddt = Math.max(now - lastT, 1) / 1000;
+        vel = THREE.MathUtils.clamp(vel * 0.6 + 0.4 * ((e.clientX - lastX) * 0.006) / ddt, -VMAX, VMAX); lastX = e.clientX; lastT = now;
+      }
       return;
     }
     if (e.pointerType !== "mouse" || pinned || e.target.closest(".eco-tip")) return;
@@ -145,6 +202,8 @@ async function start() {
   addEventListener("pointerup", (e) => {
     if (x0 === null) return;
     x0 = null; stage.classList.remove("drag");
+    if (performance.now() - lastT > 120) vel = 0; // held still before letting go: no throw
+    if (grab) { const g = grab; grab = null; if (performance.now() - gT > 120) g.w.set(0, 0, 0); if (moved) return; } // held still: it stops right there
     if (moved) return;
     const n = pick(e);
     if (e.pointerType === "mouse" && n) { n.card.click(); return; } // the card is already showing: go where it points
@@ -160,24 +219,27 @@ async function start() {
 
   // Camera: the poster's view (40 mm lens, 36 mm sensor across the width), so the poster fades into the live scene
   // without a jump. Tall (phone) stages look from higher up.
-  let w = 0, h = 0;
+  let w = 0, h = 0, cw = 0, ch = 0, ox = 0, oy = 0;
   const FOV = 2 * Math.atan(18 / 40);
   function fit() {
+    // The stage is the framing (the poster's box); the canvas may be wider (full hero width) and only shows more around it.
     w = stage.clientWidth; h = stage.clientHeight;
-    renderer.setSize(w, h, false);
+    const cr = renderer.domElement.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    cw = Math.round(cr.width) || w; ch = Math.round(cr.height) || h; ox = Math.round(sr.left - cr.left); oy = Math.round(sr.top - cr.top);
+    renderer.setSize(cw, ch, false);
     const aspect = w / h, tall = small;
     camera.aspect = aspect;
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(FOV / 2) / aspect)); // the lens spans the width
     camera.position.set(0, tall ? 6.3 : 4.7, tall ? 5.3 : 9.3);
     camera.lookAt(0, -0.35, 0);
-    camera.updateProjectionMatrix();
+    camera.setViewOffset(w, h, -ox, -oy, cw, ch); // calls updateProjectionMatrix
   }
-  new ResizeObserver(fit).observe(stage);
+  const ro = new ResizeObserver(fit); ro.observe(stage); ro.observe(renderer.domElement); // the canvas can resize alone (100vw on tablets)
   fit();
 
   // Tip beside, above or below the product: the spot inside the stage that covers neither the eye nor the product.
   const v = new THREE.Vector3();
-  const toStage = (p) => { v.copy(p).project(camera); return [(v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h]; };
+  const toStage = (p) => { v.copy(p).project(camera); return [(v.x * 0.5 + 0.5) * cw - ox, (-v.y * 0.5 + 0.5) * ch - oy]; };
   const above = (dy) => toStage(v.copy(hot.o.position).setY(hot.o.position.y + dy * hot.k));
   function place() {
     const [cx, cy] = above(0);
@@ -212,15 +274,21 @@ async function start() {
     const dt = first ? 0 : Math.min((now - last) / 1000, 0.05);
     last = now;
     t += dt;
+    if (x0 === null) { spinTo += vel * dt; vel *= Math.exp(-dt / TAU); } // the throw fades out slowly
     if (!hot && x0 === null) spinTo += dt * 0.09; // the orbit stops while a product is lit
     spin += (spinTo - spin) * Math.min(1, dt * 6);
     const tilt = Math.atan2(camera.position.y, camera.position.z) * 0.5; // lean the products toward the camera
     nodes.forEach((n, i) => {
       const a = n.a + spin;
-      n.o.position.set(Math.cos(a) * R, 0.1 + Math.sin(t * 1.1 + i * 1.7) * 0.12, Math.sin(a) * R);
+      spinFree(n, dt);
+      n.slot.set(Math.cos(a) * R, 0.1, Math.sin(a) * R);
       n.o.rotation.set(-tilt, Math.sin(t * 0.5 + i) * 0.35, 0, "YXZ"); // faces the viewer, swaying a little
       n.k += ((hot === n ? 1.22 : 1) - n.k) * Math.min(1, dt * 8);
-      n.o.scale.setScalar(n.k * grow);
+      const sc = n.k * grow;
+      n.o.scale.setScalar(sc); n.rs = n.r0 * sc;
+      n.c.copy(n.cl).multiplyScalar(sc).applyQuaternion(n.o.quaternion).add(n.slot); // sphere centre where the layout puts it
+      n.o.quaternion.premultiply(n.q); // the user's turn, about that centre
+      n.o.position.copy(n.c).sub(tmp.copy(n.cl).multiplyScalar(sc).applyQuaternion(n.o.quaternion));
       const p = n.line.geometry.attributes.position;
       p.setXYZ(0, core.position.x, core.position.y, core.position.z);
       p.setXYZ(1, n.o.position.x, n.o.position.y, n.o.position.z); p.needsUpdate = true;
