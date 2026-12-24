@@ -1,11 +1,12 @@
 // Viper Browser showcase: a laptop and a phone (Blender models, 3d/devices.glb) with live pages on their screens.
 // The screens are real DOM (iframes of 3d/os/mac.html and 3d/os/iphone.html) placed with CSS3DRenderer behind a
 // transparent WebGL canvas; the screen meshes punch holes in the canvas so the pages show through and take clicks.
+// Each page gets its whole camera projection as ONE transform in a flat layer (no CSS3DRenderer, no preserve-3d):
+// WebKit can flatten a preserve-3d chain, and then the pages drew mirrored and skewed off the screens.
 // The page imports the bundle (js/devices3d.min.js, i18n/build-3d.sh) when the stage nears the viewport; it starts when
 // the stage is on screen. Reduced motion or no WebGL keeps the static poster image.
 import * as THREE from "three";
 import { GLTFLoader } from "./three-0.187.0/examples/jsm/loaders/GLTFLoader.js";
-import { CSS3DRenderer, CSS3DObject } from "./three-0.187.0/examples/jsm/renderers/CSS3DRenderer.js";
 import { RoomEnvironment } from "./three-0.187.0/examples/jsm/environments/RoomEnvironment.js";
 const stage = document.getElementById("d3");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,9 +33,10 @@ async function start() {
   const sun = new THREE.DirectionalLight(0xffffff, 1.2);
   sun.position.set(300, 800, 600);
   scene.add(sun);
-  const css = new CSS3DRenderer();
-  css.domElement.className = "d3-css";
-  stage.append(css.domElement, renderer.domElement);
+  const css = document.createElement("div");
+  css.className = "d3-css";
+  css.style.overflow = "hidden";
+  stage.append(css, renderer.domElement);
 
   // Models are in metres; scale to millimetres so CSS3D works with sane pixel numbers.
   const world = new THREE.Group();
@@ -56,7 +58,7 @@ async function start() {
   shadow.rotation.x = -Math.PI / 2; shadow.position.set(0.05, -0.0005, 0.01);
   gltf.scene.add(shadow);
 
-  // A screen: hole in the WebGL canvas + a CSS3D page of w x h CSS px on the same plane.
+  // A screen: hole in the WebGL canvas + a DOM page of w x h CSS px on the same plane.
   const hole = new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: THREE.NoBlending });
   function screen(name, url, w, h, title) {
     const mesh = node(name);
@@ -65,6 +67,7 @@ async function start() {
     const b = mesh.geometry.boundingBox, c = b.getCenter(new THREE.Vector3());
     const box = document.createElement("div");
     box.className = "d3-screen";
+    box.style.cssText = "position:absolute;left:0;top:0;transform-origin:0 0"; // inline, not in the pages' CSS: an HTML and a bundle from different deploys still agree
     box.style.width = w + "px"; box.style.height = h + "px";
     // The page is a rectangle behind a canvas that is see-through around the body: round it like the screen mesh, or its corners show past a rounded screen.
     const pos = mesh.geometry.attributes.position, bw = b.max.x - b.min.x;
@@ -74,15 +77,38 @@ async function start() {
     const f = document.createElement("iframe");
     f.title = title; f.width = w; f.height = h; f.loading = "lazy";
     box.append(f);
-    const o = new CSS3DObject(box);
+    const o = new THREE.Object3D(); // the page's plane: 1 unit = 1 CSS px, centred on the screen
+    css.append(box);
     o.position.set(c.x, c.y, b.max.z + 0.00002);
     o.scale.setScalar((b.max.x - b.min.x) / w);
     mesh.add(o);
-    return { box, f, url, on: false };
+    return { box, f, url, o, w, h, on: false };
   }
   node("Island").material = new THREE.MeshBasicMaterial({ color: 0x000000 }); // the glossy PBR island mirrored the environment as a white oval up close
   const mac = screen("Screen", here("../3d/os/mac.html?lang=" + lang), 1440, 900, stage.dataset.macTitle || "Mini macOS demo");
   const ios = screen("PhoneScreen", here("../3d/os/iphone.html?lang=" + lang), 390, 844, stage.dataset.iphoneTitle || "Mini iOS demo");
+  // Page transform = viewport centre * perspective * camera (y down) * page plane, the same product CSS3DRenderer builds
+  // across nested preserve-3d elements, here on the page itself.
+  // Touch screens get the best 2D (affine) fit of the projected corners instead: phone in-app WebKit drew the 3D pages
+  // mirrored and skewed, and a 2D matrix draws the same everywhere. The perspective it drops is under 1 px per corner
+  // on a 390 px phone (3.4 px at one corner for a three-corner fit, measured 2026-12-24).
+  const flip = new THREE.Matrix4().makeScale(1, -1, 1), pm = new THREE.Matrix4(), flat = matchMedia("(pointer: coarse)").matches;
+  const pc = [0, 1, 2, 3].map(() => new THREE.Vector3());
+  let vw = 1, vh = 1; // stage size, set in fit()
+  function place(s) {
+    const fl = vh / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    pm.copy(flip).multiply(camera.matrixWorldInverse).multiply(s.o.matrixWorld).multiply(flip);
+    let t;
+    if (flat) {
+      // corners 0 (0,0) 1 (w,0) 2 (0,h) 3 (w,h) -> stage px; least-squares affine for a rectangle's four corners
+      const p = pc.map((v, i) => { v.set(i & 1 ? s.w / 2 : -s.w / 2, i & 2 ? s.h / 2 : -s.h / 2, 0).applyMatrix4(pm); const k = fl / -v.z; return v.set(vw / 2 + v.x * k, vh / 2 + v.y * k, 0); });
+      const ux = (p[1].x - p[0].x + p[3].x - p[2].x) / (2 * s.w), uy = (p[1].y - p[0].y + p[3].y - p[2].y) / (2 * s.w);
+      const vx = (p[2].x - p[0].x + p[3].x - p[1].x) / (2 * s.h), vy = (p[2].y - p[0].y + p[3].y - p[1].y) / (2 * s.h);
+      const ox = (p[0].x + p[1].x + p[2].x + p[3].x) / 4 - (ux * s.w + vx * s.h) / 2, oy = (p[0].y + p[1].y + p[2].y + p[3].y) / 4 - (uy * s.w + vy * s.h) / 2;
+      t = `matrix(${[ux, uy, vx, vy, ox, oy].map((v) => +v.toFixed(6)).join(",")})`;
+    } else t = `translate(${vw / 2}px,${vh / 2}px) perspective(${fl}px) translateZ(${fl}px) matrix3d(${pm.elements.map((v) => +v.toFixed(6)).join(",")}) translate(${-s.w / 2}px,${-s.h / 2}px)`;
+    if (s.t !== t) s.box.style.transform = s.t = t;
+  }
   function boot(s, on) {
     if (on && !s.f.src) s.f.src = s.url;
     s.on = on;
@@ -128,6 +154,9 @@ async function start() {
     if (moved && e.pointerType !== "touch") { stage.classList.add("drag"); yawTo = THREE.MathUtils.clamp(yaw0 + dx * 0.004, -0.6, 0.6); pitchTo = THREE.MathUtils.clamp(pitch0 + dy * 0.003, -0.15, 0.3); }
     if (moved && e.pointerType === "touch") yawTo = THREE.MathUtils.clamp(yaw0 + dx * 0.005, -0.6, 0.6);
   });
+  // The browser takes a vertical swipe for scrolling (touch-action: pan-y) and cancels the pointer: end the drag without a click, or the next touch anywhere turns the models.
+  const cancel = () => { x0 = null; stage.classList.remove("drag"); };
+  addEventListener("pointercancel", cancel); addEventListener("lostpointercapture", cancel);
   addEventListener("pointerup", (e) => {
     if (x0 === null) return;
     x0 = null; stage.classList.remove("drag");
@@ -150,7 +179,7 @@ async function start() {
   // corner of its box is inside the view (with a small margin).
   function fit() {
     const w = stage.clientWidth, h = stage.clientHeight;
-    renderer.setSize(w, h); css.setSize(w, h);
+    renderer.setSize(w, h); vw = w; vh = h;
     camera.aspect = w / h;
     phone.position.copy(w / h < 1.5 ? phoneNarrow : phoneWide);
     const save = hinge.rotation.x, rot = pivot.rotation.clone();
@@ -204,7 +233,7 @@ async function start() {
     cpos.lerp(gpos, kc); ctgt.lerp(gtgt, kc); cup.lerp(gup, kc).normalize();
     camera.position.copy(cpos); camera.up.copy(cup); camera.lookAt(ctgt);
     renderer.render(scene, camera);
-    css.render(scene, camera);
+    place(mac); place(ios);
     if (!stage.classList.contains("live")) stage.classList.add("live");
     requestAnimationFrame(frame);
   }

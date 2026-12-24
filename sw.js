@@ -2,7 +2,7 @@
 // after the first. Pages go to the network first (a copy is kept for offline). Same origin only; nothing else is touched.
 // VERSION is a hash of the cached files, written by i18n/build.py: a deploy that changes them installs a new worker,
 // which takes over at once and deletes the old cache, so an old worker can never pin an old site.
-const VERSION = "2f459a467f48";
+const VERSION = "f60a3004cd37";
 const CACHE = "vf-3d-" + VERSION, PAGES = "vf-pages";
 const ASSETS = ["js/eco.js", "js/lottie-web-5.12.2/lottie_light.min.js", "lotties/eco/eco-wide.json", "lotties/eco/eco-tall.json",
   "img/ecosystem/eco-wide.webp", "img/ecosystem/eco-tall.webp", "js/ecosystem3d.min.js", "js/three3d-chunk.js", "3d/ecosystem.glb",
