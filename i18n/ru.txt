@@ -12,6 +12,7 @@ og_desc = Приватные чаты, лента фото, TON-сайты и и
 skip = >Перейти к содержимому</a>
 home = aria-label="Viper Foundation, главная"
 nav_label = aria-label="Основное меню"
+eco_close = data-close="Закрыть"
 nav_apps = <a href="#ecosystem">Приложения</a>
 nav_games = <a href="#games">Игры</a>
 nav_ot = href="#open-ton">Открытый TON</a>

@@ -1,7 +1,7 @@
 // Hero ecosystem, live: the Viper eye in the middle, one Blender model per product (3d/ecosystem.glb, made by
 // 3d/ecosystem.py) circling it on a ring that stands for TON, each tied to the eye by a light link. Comic look: toon
 // shading in three flat bands and an ink outline (inverted hull, constant width on screen).
-// Hover or tap a product: its card from the list under the stage shows next to it; hovering or focusing a card in the
+// Hover lights a product; a click or tap opens its card (a copy of its card from the list under the stage) next to it; hovering or focusing a card in the
 // list lights up its product. Product names and texts come from those cards, so this file has no strings.
 // The page imports the bundle (js/ecosystem3d.min.js, i18n/build-3d.sh) after its first paint, only with WebGL and
 // motion allowed; until the first live frame the poster stands in (img/ecosystem/eco-*.webp, the same camera and the
@@ -142,12 +142,13 @@ async function start() {
   }
 
   // Card next to the product: a copy of its card from the list (a real link).
-  let tip = null, hot = null, pinned = false;
+  let tip = null, hot = null, pinned = false, xb = null;
   const layer = document.createElement("div"); layer.className = "eco-tips"; document.body.append(layer);
   function show(n, withTip) {
     hot = n;
     cards.forEach((c) => c.classList.toggle("on", !!n && c === n.card));
     if (tip) { tip.remove(); tip = null; }
+    if (xb) { xb.remove(); xb = null; }
     if (n && withTip) {
       tip = n.card.cloneNode(true);
       tip.classList.add("eco-tip"); tip.classList.remove("on", "big", "wide", "play");
@@ -155,30 +156,39 @@ async function start() {
       tip.querySelectorAll(".peek").forEach((e) => e.remove());
       tip.tabIndex = -1; // the same link is in the list for keyboard users
       layer.append(tip); // a body-level layer above the headline and the header
+      if (small) { // a phone: the card is a sheet over the stage with its own × (a sibling: no button inside the card's link)
+        xb = document.createElement("button"); xb.type = "button"; xb.className = "eco-x"; xb.textContent = "×";
+        xb.setAttribute("aria-label", stage.dataset.close || "Close");
+        xb.addEventListener("click", () => { pinned = false; show(null); });
+        layer.append(xb);
+      }
       place(); // in its spot from the first frame
     }
     stage.style.cursor = n ? "pointer" : "";
   }
 
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), gaze = new THREE.Vector2(), look = new THREE.Vector3();
-  function pick(e) {
+  function pick(e, exact) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
     let best = null, d = Infinity;
     for (const n of nodes) { // the product's invisible bubble counts, not only its mesh
       if (ray.ray.distanceSqToPoint(n.c) > n.rs * n.rs) continue;
-      const h = ray.ray.origin.distanceTo(n.c); if (h < d) { d = h; best = n; }
+      const h = exact ? ray.intersectObject(n.o, true)[0]?.distance : ray.ray.origin.distanceTo(n.c); // a finger: the product itself
+      if (h < d) { d = h; best = n; }
     }
     return best;
   }
   // Drag spins the ring; on release it keeps the throw and slows down slowly (TAU), back to the idle orbit.
   let spin = 0, spinTo = 0, x0 = null, s0 = 0, moved = false, vel = 0, lastX = 0, lastT = 0;
   const TAU = 2.5, VMAX = 3;
-  let y0 = 0;
-  stage.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".eco-tip")) return;
-    x0 = lastX = e.clientX; y0 = e.clientY; lastT = gT = performance.now(); s0 = spinTo; moved = false; vel = 0;
+  let y0 = 0, t0 = 0;
+  // A press on a product counts even where the headline's box lies over the scene (the car on desktop): anything but a control.
+  const sceneHit = (e) => stage.contains(e.target) || (!e.target.closest("a, button, input, textarea, select, summary, label, .eco-tips") && !!pick(e, e.pointerType !== "mouse"));
+  addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".eco-tip") || !sceneHit(e)) return;
+    x0 = lastX = e.clientX; y0 = e.clientY; t0 = lastT = gT = performance.now(); s0 = spinTo; moved = false; vel = 0;
     grab = pick(e); if (grab) { grab.w.set(0, 0, 0); sphereDir(e, gP0); gPrev.copy(gP0); gQ0.copy(grab.q); }
   });
   addEventListener("pointermove", (e) => {
@@ -206,12 +216,23 @@ async function start() {
   });
   addEventListener("pointerup", (e) => {
     if (x0 === null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
     x0 = null; stage.classList.remove("drag");
     if (performance.now() - lastT > 120) vel = 0; // held still before letting go: no throw
     if (grab) { const g = grab; grab = null; if (performance.now() - gT > 120) g.w.set(0, 0, 0); if (moved) return; } // held still: it stops right there
     if (moved) return;
-    const n = pick(e);
+    const touch = e.pointerType !== "mouse";
+    if (touch && (performance.now() - t0 > 500 || Math.hypot(dx, dy) > 10)) return; // a finger opens a card only by a short, still tap: not a scroll start, not a long press
+    const n = pick(e, touch);
+    if (touch && n) { // the click that follows this tap lands on whatever is under the finger now: not on the card that just opened there
+      const ac = new AbortController(); setTimeout(() => ac.abort(), 600);
+      addEventListener("click", (c) => { if (c.target.closest?.(".eco-tip, .eco-x")) { c.preventDefault(); c.stopPropagation(); } ac.abort(); }, { capture: true, signal: ac.signal });
+    }
     pinned = !!n; show(n, true); // a click opens the card (its link goes on); a click on empty space closes it
+  });
+  addEventListener("pointercancel", () => { x0 = null; grab = null; stage.classList.remove("drag"); }); // the page took the touch (a scroll): no tap, no stale drag
+  addEventListener("pointerdown", (e) => { // a tap anywhere off the stage and off the card closes it (a mouse keeps the desktop behaviour)
+    if (tip && e.pointerType !== "mouse" && !sceneHit(e) && !e.target.closest(".eco-tips")) { pinned = false; show(null); }
   });
   stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned && !e.relatedTarget?.closest?.(".eco-tip")) show(null); }); // onto the card is not leaving
   nodes.forEach((n) => {
@@ -247,19 +268,25 @@ async function start() {
   // Tip beside, above or below the product: the spot inside the stage that covers neither the eye nor the product.
   const v = new THREE.Vector3();
   const toStage = (p) => { v.copy(p).project(camera); return [(v.x * 0.5 + 0.5) * cw - ox, (-v.y * 0.5 + 0.5) * ch - oy]; };
+  const head = document.querySelector("header"), h1 = document.getElementById("hero-h");
   const above = (dy) => toStage(v.copy(hot.o.position).setY(hot.o.position.y + dy * hot.k));
   function place() {
     const [cx, cy] = above(0);
     const sr = stage.getBoundingClientRect(); // the layer is fixed to the viewport: stage coordinates + the stage's offset
-    if (small) { // full width, on the half without the product
+    if (small) { // a sheet over the stage only: full width, on the half without the product, clear of the header and the headline
       tip.classList.add("pin"); const up = cy > h / 2;
       const L = Math.max(sr.left, 0), R = Math.min(sr.right, innerWidth); // the visible part of the stage
+      const T = Math.max(sr.top, head ? head.getBoundingClientRect().bottom : 0) + 12, B = Math.min(sr.bottom, h1 ? h1.getBoundingClientRect().top : sr.bottom) - 12;
       tip.style.width = R - L - 24 + "px"; tip.style.left = (L + R) / 2 + "px"; tip.style.bottom = "auto";
-      tip.style.top = (up ? sr.top + 12 : sr.bottom - 12 - tip.offsetHeight) + "px"; return;
+      const th = tip.offsetHeight;
+      if (B - T < th) { pinned = false; show(null); return; } // scrolled so far there is no room: close rather than cover the text
+      const y = up ? T : B - th;
+      tip.style.top = y + "px"; xb.style.left = R - 12 - 44 + "px"; xb.style.top = y + "px"; return;
     }
     const tw = tip.offsetWidth, th = tip.offsetHeight, [, top] = above(0.75), [, bot] = above(-0.55);
     const d = 0.7 * hot.k * (P / 1080) * 90, [ex, ey] = toStage(core.position), er = Math.min(w, h) * 0.14;
-    const fitIn = (l, t) => [Math.max(w * 0.12, Math.min(w - 12 - tw, l)), Math.max(12, Math.min(h - 12 - th, t))]; // clear of the faded edge under the headline
+    const hb = Math.max(12, (head ? head.getBoundingClientRect().bottom : 0) - sr.top + 12); // the stage starts under the sticky header
+    const fitIn = (l, t) => [Math.max(w * 0.12, Math.min(w - 12 - tw, l)), Math.max(hb, Math.min(h - 12 - th, t))]; // clear of the faded edge under the headline, below the header
     const over = (l, t, x0, y0, x1, y1) => Math.max(0, Math.min(l + tw, x1) - Math.max(l, x0)) * Math.max(0, Math.min(t + th, y1) - Math.max(t, y0));
     let best = null;
     for (const [l, t] of [[cx + d, cy - th / 2], [cx - d - tw, cy - th / 2], [cx - tw / 2, top - th - 8], [cx - tw / 2, bot + 8]]) {
