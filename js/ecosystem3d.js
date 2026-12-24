@@ -221,9 +221,11 @@ async function start() {
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && hot) { pinned = false; show(null); } });
 
-  // Camera: the poster's view (40 mm lens, 36 mm sensor across the width), so the poster fades into the live scene
-  // without a jump. Tall (phone) stages look from higher up.
-  let w = 0, h = 0, cw = 0, ch = 0, ox = 0, oy = 0;
+  // Camera: the poster's view (40 mm lens, 36 mm sensor across the poster's width P), so the poster fades into the live
+  // scene without a jump. Phones: P = the stage width. Wide screens: the stage is its own box beside the text and P is
+  // the largest poster whose products (their bubbles, over a full turn) fit the box; the same min() as .eco-poster.
+  // Tall (phone) stages look from higher up.
+  let w = 0, h = 0, cw = 0, ch = 0, ox = 0, oy = 0, P = 0;
   const FOV = 2 * Math.atan(18 / 40);
   function fit() {
     // The stage is the framing (the poster's box); the canvas may be wider (full hero width) and only shows more around it.
@@ -232,8 +234,9 @@ async function start() {
     cw = Math.round(cr.width) || w; ch = Math.round(cr.height) || h; ox = Math.round(sr.left - cr.left); oy = Math.round(sr.top - cr.top);
     renderer.setSize(cw, ch, false);
     const aspect = w / h, tall = small;
+    P = small ? w : Math.min(w * 1.03, h * 1.62); // the bubbles reach 0.446 P left and right, 0.284 P up and down (3d/hero-check.mjs): 92% of the box
     camera.aspect = aspect;
-    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(FOV / 2) / aspect)); // the lens spans the width
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(FOV / 2) * h / P)); // the lens spans the poster's width
     camera.position.set(0, tall ? 6.3 : 4.7, tall ? 5.3 : 9.3);
     camera.lookAt(0, -0.35, 0);
     camera.setViewOffset(w, h, -ox, -oy, cw, ch); // calls updateProjectionMatrix
@@ -255,7 +258,7 @@ async function start() {
       tip.style.top = (up ? sr.top + 12 : sr.bottom - 12 - tip.offsetHeight) + "px"; return;
     }
     const tw = tip.offsetWidth, th = tip.offsetHeight, [, top] = above(0.75), [, bot] = above(-0.55);
-    const d = 0.7 * hot.k * (w / 1080) * 90, [ex, ey] = toStage(core.position), er = Math.min(w, h) * 0.14;
+    const d = 0.7 * hot.k * (P / 1080) * 90, [ex, ey] = toStage(core.position), er = Math.min(w, h) * 0.14;
     const fitIn = (l, t) => [Math.max(w * 0.12, Math.min(w - 12 - tw, l)), Math.max(12, Math.min(h - 12 - th, t))]; // clear of the faded edge under the headline
     const over = (l, t, x0, y0, x1, y1) => Math.max(0, Math.min(l + tw, x1) - Math.max(l, x0)) * Math.max(0, Math.min(t + th, y1) - Math.max(t, y0));
     let best = null;
@@ -265,6 +268,9 @@ async function start() {
     }
     tip.style.translate = "0 0"; tip.style.left = sr.left + best[0] + "px"; tip.style.top = sr.top + best[1] + "px";
   }
+
+  // Test hook (?eco-test, 3d/hero-check.mjs): turn the ring and read the products' bubbles.
+  if (/[?&]eco-test\b/.test(location.search)) stage.ecoTest = { camera, nodes, turn: (a) => { spin = spinTo = a; vel = 0; } };
 
   let on = true;
   new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on) loop(); else if (tip) show(null); }).observe(stage);
