@@ -12,6 +12,7 @@ og_desc = Chats privados, um feed de fotos, sites TON e jogos, tudo no TON. Sua 
 skip = >Pular para o conteúdo</a>
 home = aria-label="Viper Foundation, início"
 nav_label = aria-label="Principal"
+eco_close = data-close="Fechar"
 nav_apps = <a href="#ecosystem">Apps</a>
 nav_games = <a href="#games">Jogos</a>
 nav_ot = href="#open-ton">TON aberto</a>

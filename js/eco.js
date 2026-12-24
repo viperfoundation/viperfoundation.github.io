@@ -61,11 +61,13 @@ async function start() {
   };
 
   // Card next to the product: a copy of its card from the list (a real link).
-  let tip = null, hot = null, pinned = false;
+  let tip = null, hot = null, pinned = false, xb = null;
+  const head = document.querySelector("header"), copy = document.getElementById("hero-h")?.parentElement; // the headline's block lies over the stage's foot
   function show(n, withTip) {
     hot = n;
     cards.forEach((el) => el.classList.toggle("on", !!n && el === n.card));
     if (tip) { tip.remove(); tip = null; }
+    if (xb) { xb.remove(); xb = null; }
     if (n && withTip) {
       tip = n.card.cloneNode(true);
       tip.classList.add("eco-tip"); tip.classList.remove("on", "big", "wide", "play");
@@ -73,6 +75,12 @@ async function start() {
       tip.querySelectorAll(".peek").forEach((e) => e.remove());
       tip.tabIndex = -1; // the same link is in the list for keyboard users
       stage.append(tip);
+      if (small) { // a phone: the card is a sheet over the stage with its own × (a sibling: no button inside the card's link)
+        xb = document.createElement("button"); xb.type = "button"; xb.className = "eco-x"; xb.textContent = "×";
+        xb.setAttribute("aria-label", stage.dataset.close || "Close");
+        xb.addEventListener("click", () => { pinned = false; show(null); });
+        stage.append(xb);
+      }
     }
     stage.style.cursor = n ? "pointer" : "";
     // the lit product grows, its link brightens, the others dim; the orbit stops while a product is lit
@@ -88,7 +96,13 @@ async function start() {
   }
   function place() {
     if (!tip || !hot) return;
-    if (small) { const [, cy] = pos(hot); tip.style.left = "50%"; tip.classList.add("pin"); tip.classList.toggle("up", cy > h / 2); return; } // full width, on the half without the product
+    if (small) { // a sheet over the stage only: full width, on the half without the product, clear of the header and the headline
+      const [, cy] = pos(hot), sr = stage.getBoundingClientRect(); tip.style.left = "50%"; tip.classList.add("pin");
+      const T = Math.max(0, (head ? head.getBoundingClientRect().bottom : 0) - sr.top) + 12, B = Math.min(h, copy ? copy.getBoundingClientRect().top - sr.top : h) - 12, th = tip.offsetHeight;
+      if (B - T < th) { pinned = false; show(null); return; } // scrolled so far there is no room: close rather than cover the text
+      const y = cy > h / 2 ? T : B - th;
+      tip.style.top = y + "px"; tip.style.bottom = "auto"; xb.style.left = w - 12 - 44 + "px"; xb.style.top = y + "px"; return;
+    }
     // beside, above or below the product: the spot inside the stage that covers neither the eye nor the product
     const tw = tip.offsetWidth, th = tip.offsetHeight, [cx, cy] = pos(hot), [, top] = pos(hot, 0.75), [, bot] = pos(hot, -0.55);
     const d = 0.7 * hot.k * (w / 1080) * 90, [ex, ey] = toStage(...vf.core), er = Math.min(w, h) * 0.14;
@@ -106,8 +120,8 @@ async function start() {
   // hit test by geometry, so a product under the headline's box still answers (as the 3D raycast did)
   const pick = (e) => { const els = document.elementsFromPoint(e.clientX, e.clientY); return nodes.find((n) => n.g.some((g) => els.some((el) => g.contains(el)))) || null; };
   // Drag sideways turns the ring (scrubs the loop: 3.44 frames per px = the 3D page's 0.006 rad per px).
-  let x0 = null, f0 = 0, moved = false;
-  stage.addEventListener("pointerdown", (e) => { if (e.target.closest(".eco-tip")) return; x0 = e.clientX; f0 = anim.currentFrame; moved = false; });
+  let x0 = null, y0 = 0, t0 = 0, f0 = 0, moved = false;
+  stage.addEventListener("pointerdown", (e) => { if (e.target.closest(".eco-tip, .eco-x")) return; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); f0 = anim.currentFrame; moved = false; });
   addEventListener("pointermove", (e) => {
     if (x0 !== null) {
       const dx = e.clientX - x0;
@@ -122,12 +136,25 @@ async function start() {
   });
   addEventListener("pointerup", (e) => {
     if (x0 === null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
     x0 = null; stage.classList.remove("drag");
     if (moved) { run(); return; }
+    const touch = e.pointerType !== "mouse";
+    if (touch && (performance.now() - t0 > 500 || Math.hypot(dx, dy) > 10)) { run(); return; } // a finger opens a card only by a short, still tap: not a scroll start, not a long press
     const n = pick(e);
+    if (touch && n) { // the click that follows this tap lands on whatever is under the finger now: not on the card that just opened there
+      const ac = new AbortController(); setTimeout(() => ac.abort(), 600);
+      addEventListener("click", (c) => { if (c.target.closest?.(".eco-tip, .eco-x")) { c.preventDefault(); c.stopPropagation(); } ac.abort(); }, { capture: true, signal: ac.signal });
+    }
+
     if (e.pointerType === "mouse" && n) { n.card.click(); return; } // the card is already showing: go where it points
     pinned = !!n; show(n, true);
   });
+  addEventListener("pointercancel", () => { if (x0 === null) return; x0 = null; stage.classList.remove("drag"); run(); }); // the page took the touch (a scroll): no tap, no stale drag
+  addEventListener("pointerdown", (e) => { // a tap off the stage closes the card (a mouse keeps the desktop behaviour)
+    if (tip && e.pointerType !== "mouse" && !stage.contains(e.target)) { pinned = false; show(null); }
+  });
+  addEventListener("scroll", () => { if (tip && small) place(); }, { passive: true }); // the sheet stays clear of the header
   stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned) show(null); });
   nodes.forEach((n) => {
     const on = () => { pinned = false; show(n, false); }, off = () => { if (hot === n && !tip) show(null); };
