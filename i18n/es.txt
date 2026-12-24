@@ -1,171 +1,144 @@
-# Spanish (Latin American tú, as in the es-MX App Store listing). The app UI is English, so Pro menu names are given in English in brackets.
-meta = Viper Messenger es un mensajero privado para iPhone, iPad y Mac: directo de dispositivo a dispositivo, cifrado de extremo a extremo, sin número de teléfono. Tu clave es tu cuenta. Construido sobre TON.
-og = Mensajero privado sobre TON. Directo de dispositivo a dispositivo, cifrado de extremo a extremo, sin número de teléfono.
-nav_features = Funciones
-nav_screens = Pantallas
-ai_name = IA en el dispositivo
-get = Descarga Viper Messenger
-logo_alt = Logo de Viper: un ojo de víbora dibujado con caracteres ASCII verdes
-lead = Un mensajero privado construido sobre TON. Los mensajes van de dispositivo a dispositivo siempre que se puede, todo está cifrado de extremo a extremo y tu cuenta es una clave: sin número de teléfono ni correo.
-hero_ai = <b>IA en el dispositivo:</b> gpt-oss-20b corre localmente en tu Mac (Apple silicon, 24 GB): responde con las guías de Viper y nada sale del dispositivo. En iPhone y iPad, modelos abiertos más pequeños.
-download = Descárgalo en el App Store
-tg_channel = Canal de Telegram
-hero_alt = Un chat de Viper en iPhone; los últimos mensajes llegaron por un enlace directo, marcado con un marco verde
-eyebrow = Lo que Viper Messenger hace hoy
-h_private = Privado por cómo está hecho
-p_private = No es una promesa en una política: el diseño le deja muy poco que saber a un servidor.
-c1h = Directo, de dispositivo a dispositivo
-c1p = Los mensajes y archivos van directo entre dispositivos siempre que se puede, sin servidor en medio. Cuando no hay enlace directo posible, el relay pasa lo que no puede leer.
-c2h = Cifrado de extremo a extremo
-c2p = Solo tú y la otra persona pueden leer sus mensajes: por enlace directo, por Bluetooth y a través del relay por igual.
-c3h = El historial vive en tu dispositivo
-c3p = Los chats se guardan cifrados en tu dispositivo. El relay borra cada mensaje en cuanto se entrega y no guarda historial.
-c4h = Sin número de teléfono ni correo
-c4p = Tu clave criptográfica es tu cuenta. Empieza con una frase de recuperación de 24 palabras, sin registro; la misma frase lleva tu cuenta a un dispositivo nuevo.
-c5h = Voz, videos circulares, archivos grandes
-c5p = Notas de voz, videos circulares de hasta 30 segundos y archivos grandes. Si se cae la conexión, la transferencia sigue donde se quedó.
-c6h = Nombres de usuario .ton
-c6p = Usa como nombre un dominio TON DNS que sea tuyo on-chain. Escribe un nombre con .ton en la búsqueda para ver quién lo tiene.
-c7h = Billetera TON integrada
-c7p = Tu frase de recuperación también crea una billetera TON sin custodia: las mismas palabras restauran tu cuenta y tu billetera.
-c8p = El anonimato (Anon Mode) te saca de la búsqueda mientras tus chats siguen funcionando, y Ocultar estado en línea (Hide Online Status) te muestra desconectado para todos.
-c9h = Personas cerca, sin internet
-c9p = Encuentra usuarios de Viper a tu alrededor por Bluetooth y chatea sin ninguna red. Mira <a href="#ton-drop">TON Drop</a>.
-c10p = Un chat de IA que funciona en tu dispositivo y conoce Viper. Prepara borradores de mensajes, eventos y notas; nada se envía hasta que confirmas. <a href="#ai">Más</a>.
-also = También en la app: llamadas de audio y video en iPhone (cifradas de extremo a extremo, por el relay), Notas cifradas, bloqueo con Face ID y copia de seguridad cifrada de los chats.
-look = Un vistazo por dentro
-g1a = alt="Perfil con clave pública y nombre de usuario"
-g2a = alt="Elección de ruta: relay, P2P directo o Bluetooth"
-g3a = alt="Radar de Personas cerca"
-g4a = alt="Chat con mensajes directos en un marco verde"
-g5a = alt="Lista de Notas cifradas"
-g6a = alt="Borrador de mensaje de la IA con Enviar, Editar y Cancelar"
-g1c = <b>Sin número de teléfono</b><span>Tu cuenta es una clave criptográfica</span>
-g2c = <b>Tú eliges la ruta</b><span>Relay, P2P directo o Bluetooth</span>
-g3c = <b>Personas cerca</b><span>Encontradas por Bluetooth, sin internet</span>
-g4c = <b>Cifrado de extremo a extremo</b><span>Marco verde: llegó directo, P2P</span>
-g5c = <b>Notas cifradas</b><span>Solo en tu dispositivo</span>
-g6c = <b>Nada se envía solo</b><span>La IA redacta, tú envías (Mac, gpt-oss-20b)</span>
-g_note = Pantallas de Viper 1.5.34 generadas en el simulador de iOS con contactos y mensajes de ejemplo. La pantalla de borrador de IA necesita gpt-oss-20b, que funciona en Mac.
-td_h = Bluetooth para encontrarse. TON para seguir en contacto.
-td_p = Dos usuarios de Viper que están cerca se encuentran y empiezan a hablar al momento: sin internet, sin número de teléfono, sin nombre de usuario. Así está exactamente hoy.
-works = >Ya funciona<
-wip = >En desarrollo<
-td1 = <b>Descubrimiento por Bluetooth.</b> Personas cerca muestra a los usuarios de Viper a tu alrededor y más o menos a qué distancia están. Cada persona de la lista demostró que su cuenta es suya.
-td2 = <b>Totalmente sin conexión por Bluetooth.</b> Mensajes, notas de voz, videos circulares y archivos van de teléfono a teléfono sin red ni servidor.
-td3 = <b>Bluetooth y luego directo por internet.</b> Los teléfonos pueden intercambiar sus direcciones IP por Bluetooth y luego conectarse directo, P2P por internet con TON, sin servidor en medio.
-td4 = <b>Un enlace estable fuera de alcance.</b> Hoy, si cambia la dirección IP de cualquiera de los teléfonos, el enlace directo se corta. Para mantenerlo, los teléfonos tienen que volver a encontrarse mediante TON DHT; ese es el trabajo en curso para que TON Drop funcione por completo como se describe.
-td_docs = Lee la documentación de TON Drop →
-td_alt = Radar de Personas cerca con una persona a unos 3 metros, por Bluetooth
-ai_h = Un modelo abierto, sin tocar. Viper pone el resto. En tu dispositivo.
-ai_p = En Mac, Viper ejecuta gpt-oss-20b localmente: sin nube, sin cuenta de IA, tus preguntas nunca salen del dispositivo. Responde con las guías propias de Viper y muestra las fuentes bajo cada respuesta, para que lo compruebes con un toque.
-mac_alt = Chat de IA de Viper en Mac respondiendo tres preguntas: qué es Viper Messenger, cómo activar la entrada con Face ID y qué significan el reloj y una sola palomita en un mensaje, con las fuentes bajo cada respuesta
-mac_tr = Respuestas traducidas de la sesión original en ruso.
-ch1 = <b>Sin entrenamiento.</b> Los pesos del modelo son exactamente los publicados. Viper cambia lo que el modelo ve, no lo que es: cámbialo por un modelo mejor y el conocimiento se queda.
-ch2 = <b>Fuentes bajo las respuestas.</b> Las respuestas salen de las guías de Viper dentro de la app, y las guías usadas aparecen justo debajo.
-ch3 = <b>Borradores, no acciones.</b> Pídele que le escriba a alguien, cree un evento o guarde una nota: prepara un borrador y no pasa nada hasta que confirmas.
-ch4 = <b>Tú eliges lo que sabe.</b> Activa o desactiva el conocimiento integrado de Viper y agrega tus propias notas.
-st1 = de 20 preguntas sobre Viper bien respondidas: el modelo solo vs. con las guías de Viper (1.5.34)
-st2 = totalmente correctas en 167 preguntas nuevas y más difíciles, dos jueces a ciegas (1.5.34, en el App Store)
-ai_note = Todavía no siempre acierta: la prueba estricta cuenta una respuesta como correcta solo si cada detalle sobre Viper es cierto. Una versión nueva llega al 61% en el banco de pruebas y aún no está en la app. gpt-oss-20b necesita una Mac con Apple silicon y 24 GB de memoria; iPhone y iPad usan modelos abiertos más pequeños.
-writeup = El informe completo →
-try = Prueba Viper Messenger
-try_p = Para iPhone, iPad y Mac. Sin número de teléfono.
-follow = Síguenos en Telegram
-noto1 = Emoji animados:
-noto2 = de Google, con licencia
-noto3 = sin modificar: las mismas animaciones que Viper usa en la bienvenida.
+# key = text. en.txt values must occur verbatim in index.html (python3 i18n/build.py checks).
 _name = Español (México)
 _code = ES
 _lang = Idioma
 _app = App
 _store = Página en el App Store
-nav_blog = >Blog</a>
-link_privacy = >Privacidad</a>
-link_terms = >Términos</a>
-# hero carousel: dot labels and slide alts (slide 1 alt = hero_alt)
-shot_dot1 = Pantalla 1 de 5: chat directo P2P
-shot_dot2 = Pantalla 2 de 5: Personas cerca por Bluetooth
-shot_dot3 = Pantalla 3 de 5: respuesta de la IA con fuentes
-shot_dot4 = Pantalla 4 de 5: borrador de mensaje de la IA
-shot_dot5 = Pantalla 5 de 5: Notas cifradas
-shot_alt2 = Personas cerca en iPhone: el radar encontró a un usuario de Viper a unos 3 metros por Bluetooth, sin internet
-shot_alt3 = El Chat con IA de Viper responde si Viper necesita un número de teléfono y muestra las fuentes que usó
-shot_alt4 = Un borrador de mensaje de la IA con Enviar, Editar y Cancelar: nada se envía hasta que tocas Enviar
-shot_alt5 = Notas cifradas en iPhone: una lista de notas guardadas solo en el dispositivo, cifradas con la clave de tu cuenta
-lb_label = aria-label="Captura de pantalla">
-support_a = Soporte: preguntas, errores, una función que falta — escribe a
-support_b = en Viper (Buscar → @support) o en
-link_support = >Soporte</a>
-# Viper Browser section
-b_h = Sitios TON con un toque
-b_lead = Viper Browser abre sitios TON: sitios web con nombres como vipermessenger.ton que viven en The Open Network en lugar de un solo hosting. Sin cuenta, sin analíticas, sin anuncios; las pestañas, los marcadores y el historial se quedan en tu dispositivo.
-b_store = Viper Browser en el App Store
-b_src = Código fuente</a>
-b_platforms = Para iPhone. La versión para Mac está en revisión de App Review y llegará con el mismo enlace del App Store.
-b_privacy = >Política de privacidad</a>
+title = <title>Viper: apps privadas en TON. Messenger, Vipergram, Browser y Games</title>
+meta = Una clave abre todas las apps de Viper: Viper Messenger para chats privados sin número de teléfono, Vipergram sin anuncios ni algoritmo, Viper Browser para sitios TON y juegos que compras con TON.
+og_locale = content="es_MX"
+og_title = content="Una clave. Todas las apps. Sin número de teléfono."
+og_desc = Chats privados, un feed de fotos, sitios TON y juegos, todo en TON. Tu cuenta es una clave que tú guardas, no un número de teléfono.
+skip = >Ir al contenido</a>
+home = aria-label="Viper Foundation, inicio"
+nav_label = aria-label="Principal"
+nav_apps = <a href="#ecosystem">Apps</a>
+nav_games = <a href="#games">Juegos</a>
+nav_ot = href="#open-ton">TON abierto</a>
+nav_blog = href="/blog/">Blog</a>
+get_app = >Descargar</a>
+h1a = <span>Una clave.</span>
+h1b = <span>Todas las apps.</span>
+h1c = <em>Sin número de teléfono.</em>
+hero_lead = Chats privados, un feed de fotos, sitios TON y juegos, todo en TON. Tu cuenta es una clave que tú guardas, no un número de teléfono ni un correo.
+get_msg = Descargar Viper Messenger</a>
+see_connect = >Ver Viper Connect</a>
+free = Gratis en iPhone, iPad y Mac.
+proof_label = aria-label="Datos"
+proof1 = <li>3 apps disponibles en el App Store</li>
+proof2 = <li>Builds firmadas y revisadas por el App Store</li>
+proof3 = <li>Hecho en TON, sin número de teléfono en ninguna parte</li>
+our_gh = >Nuestro GitHub</a>
+connect_h = Apruébalo desde una notificación.
+connect_lead = Con Viper Connect no cambias de app, no escaneas códigos QR y no instalas extensiones del navegador.
+st1 = <b>Un sitio pide una firma.</b> Iniciar un juego, entrar o pagar.
+st2 = <b>Llega una notificación.</b> Dice qué sitio es y qué pide.
+st3 = <b>Aprobar. Listo.</b> Tus claves nunca salen de Viper.
+chip_soon_sb = >Pronto en Viper Sandbox<
+follow_arrow = >Síguenos en Telegram →</a>
+follow = >Síguenos en Telegram</a>
+connect_alt = Viper Games pide iniciar Ora Blu. Aparece una notificación de Viper Sandbox, se pulsa Approve y el juego se abre sin cambiar de app.
+eco_h = Cada app hace bien una sola cosa.
+eco_lead = Habla, abre TON, juega y crea. Cada app funciona por sí sola y ninguna te pide tu número de teléfono.
+g_talk = <h3 class="gl">Hablar</h3>
+g_ot = <h3 class="gl">TON abierto</h3>
+g_play = <h3 class="gl">Jugar</h3>
+g_build = <h3 class="gl">Crear</h3>
+chip_live = "chip live">Disponible<
+chip_inmsg = "chip">En Viper Messenger<
+chip_dev = "chip dev">En desarrollo<
+chip_insb = "chip dev">En Viper Sandbox<
+chip_oss = "chip">Código abierto<
+chip_beta = "chip dev">En beta<
+chip_pbeta = "chip">Beta privada<
+chip_liveios = "chip live">Disponible en iPhone<
+chip_mit = "chip">Código abierto · MIT<
+v_msg = Chats privados que van de dispositivo a dispositivo, sin número de teléfono.
+v_gram = Publica fotos sin anuncios y sin algoritmo.
+v_ai = Pregunta cómo funciona Viper. Las respuestas muestran sus fuentes y se quedan en tu dispositivo.
+v_browser = Abre sitios TON como vipermessenger.ton con un toque. Sin cuenta, sin analíticas.
+sb_name = Viper Sandbox para Mac
+v_sb = Sitios TON, tu billetera y los plugins que elijas, en tu Mac.
+v_connect = Aprueba solicitudes de la billetera directo desde una notificación.
+v_proxy = Entra a sitios TON a través de dos relays, para que ninguno vea a la vez tu dirección IP y el sitio.
+v_games = Juegos que compras con TON y juegas en el navegador.
+v_kit = Crea apps web que hablan con TON directamente, sin un servidor en medio.
+v_explorer = Busca cualquier dirección o transacción de TON, verificada directo desde la red.
+gh_card = <b>Nuestro GitHub</b><span class="v">Documentación de Viper, viper-browser, viper-proxy, ton-design-system y más del equipo de Viper.</span>
+go_how = "go">Cómo funciona<
+go_sb = "go">Ver Sandbox<
+go_seehow = "go">Ver cómo<
+go_ora = "go">Ver Ora Blu<
+go_req = "go">Pedir acceso<
+msg_h = Chats que funcionan incluso sin internet.
+msg_lead = En Viper Messenger los mensajes van directo de teléfono a teléfono siempre que se puede: por internet o por Bluetooth sin ninguna red. Todo va cifrado de extremo a extremo.
+p1 = <h3>Sin número de teléfono</h3><p>Tu cuenta es una clave y 24 palabras que anotas. Sin registro, sin correo.</p>
+p2 = <h3>Funciona sin conexión</h3><p>Encuentra gente cerca por Bluetooth y envía mensajes, notas de voz y archivos sin red.</p>
+p3 = <h3>Cifrado de extremo a extremo</h3><p>Solo tú y la persona con quien hablas pueden leerlo, por enlace directo o a través del relay.</p>
+p4 = <h3>Historial en tu dispositivo</h3><p>Los chats se guardan cifrados en tu dispositivo. El relay no guarda historial.</p>
+alt_chat = Un chat de Viper; los mensajes que llegaron directo tienen un marco verde
+cap_chat = <b>Directo, de dispositivo a dispositivo</b>Marco verde: llegó por P2P</figcaption>
+alt_nearby = Radar de Personas cerca: un usuario de Viper a unos 3 metros por Bluetooth
+cap_nearby = <b>Personas cerca</b>Encontradas por Bluetooth, sin internet</figcaption>
+alt_profile = Perfil con clave pública y nombre de usuario
+cap_profile = <b>Sin número de teléfono</b>Tu cuenta es una clave</figcaption>
+alt_route = Hoja de ruta: relay, P2P directo o Bluetooth
+cap_route = <b>Tú eliges la ruta</b>Relay, P2P directo o Bluetooth</figcaption>
+also = También en la app: llamadas de voz y video, nombres .ton, una billetera TON con las mismas 24 palabras, notas cifradas y bloqueo con Face ID.
+tondrop = >En qué va TON Drop →</a>
+pro = Viper Pro suma archivos de hasta 2 GB por el relay, Modo Anónimo y copias de seguridad cifradas con tus fotos y videos.
+pro_link = >Qué incluye Pro →</a>
+ot_h = La web abierta de TON, en cada pantalla.
+ot_lead = Los sitios TON son webs con nombres como vipermessenger.ton que viven en The Open Network, no en un solo hosting. Viper los abre en iPhone y Mac, sin revelar quién eres.
+tablist = aria-label="TON abierto"
+tab_priv = <span class="tp">Privacidad: Viper </span>
+br_p = Sitios TON con un toque. Sin cuenta, sin analíticas, sin anuncios; pestañas, marcadores e historial se quedan en tu dispositivo. Apple lo aprobó en diez horas.
+br_store = >Viper Browser en el App Store</a>
+src = >Código fuente →</a>
+br_mac = La versión para Mac está en revisión y llegará con el mismo enlace.
+privpol = >Política de privacidad</a>
 b_mac_title = Un pequeño escritorio de Mac con Viper Messenger y Viper Browser: haz clic en los íconos del Dock
 b_ios_title = Una pequeña pantalla de inicio de iPhone con Viper Messenger y Viper Browser: toca un ícono
 b_poster = Una laptop y un teléfono juntos, ambos con Viper Browser mostrando vipermessenger.ton; en la laptop, Viper Messenger está abierto detrás
 b_bar = Arrastra para girar. Las pantallas funcionan: abre las apps desde el Dock y la pantalla de inicio. Son una recreación para esta página; las apps reales están en el App Store.
-b_alt1 = Viper Browser en iPhone mostrando vipermessenger.ton
-b_cap1 = vipermessenger.ton en iPhone
-b_alt2 = La barra de direcciones de Viper Browser con favoritos y sitios TON visitados recientemente
-b_cap2 = Favoritos e historial
-b_alt3 = La cuadrícula de pestañas de Viper Browser con dos pestañas
-b_cap3 = Pestañas con vista previa
-b_alt4 = Viper Browser en una Mac mostrando vipermessenger.ton
-b_cap4 = La versión para Mac, en App Review
-b_note = Pantallas reales: Viper Browser 1.0 en iPhone y la versión para Mac.
-b_back = hidden data-f="">Volver</button>
-b_foot_src = >Código fuente de Viper Browser</a>
-# Vipergram section
-vg_h = Publica fotos sin anuncios ni algoritmos
-vg_lead = Vipergram es un feed público de fotos, videos y texto. Tu cuenta es una clave, no un número de teléfono; cada edición queda visible como historial firmado; el feed va de lo más nuevo a lo más antiguo, sin ranking ni anuncios, y las estadísticas de tus publicaciones son gratis y se guardan en tu iPhone.
-vg_note = Para iPhone. Próximamente en el App Store.
-vg_alt1 = El feed de Vipergram: una foto de un atardecer con reacciones y un contador de vistas
-vg_cap1 = Lo más nuevo primero, sin ranking
-vg_alt2 = Un perfil de Vipergram con una cuadrícula de fotos
-vg_cap2 = Tu perfil
-vg_alt3 = El historial de ediciones de una publicación: dos versiones, cada una firmada con la clave del autor
-vg_cap3 = Cada edición, firmada
-vg_alt4 = La pantalla de nueva publicación con recorte, brillo y contraste
-vg_cap4 = Recorta y publica
-vg_shots = Pantallas reales: Vipergram 1.0 en iPhone, con publicaciones de ejemplo.
-
-
-# Web, games and community
-webTitle = Viper en la web
-webLead = Una identidad, dos pestañas
-webDesc = Próximamente. Ambos clientes web usan la misma red Viper y las mismas claves que las apps.
-msgDesc = Sigue la conversación en tu computadora sin instalar nada. Los mensajes viajan de un dispositivo a otro por TON. Si falla la conexión directa, pasan por un servidor de retransmisión.
-gramDesc = Explora publicaciones públicas y comparte fotos desde tu computadora. Inicia sesión con tu correo a través de Turnkey.
-msgAlt = Inicio de sesión en Messenger
-gramAlt = Una carrera nocturna en la nieve en el feed mundial de Vipergram
-gramPostAlt = Publicación de Vipergram con una captura de un juego de carreras y botones de reacción
-gramFullAlt = Video de carreras a pantalla completa en Vipergram
-gramProfileAlt = Perfil público de Vipergram con una cuadrícula de publicaciones
-gramEmailAlt = Inicio de sesión en Vipergram con la opción de continuar por correo electrónico y el campo vacío
-gamesTitle = Juegos de Viper
-gameStatus = Ya se pueden jugar en versiones de prueba
-drift = Encadena derrapes en una carretera nevada de noche. Maneja a solas o invita a tus amigos. Hecho con Three.js y multijugador experimental por TON.
-chaseView = Cámara de seguimiento
-cockpitView = Vista desde la cabina
-ashDesc = Esquiva los ataques del Regente, recoge el botín y mejora a tu héroe en este RPG de acción sin conexión.
-arcadeDesc = Próximamente. Juega en tu navegador y compra juegos con TON en la red principal. Inicia sesión con tu correo electrónico a través de Turnkey o conecta tu billetera Viper mediante el protocolo nativo TON QUIC. TON Arcade reproduce cada partida para verificar tu puntaje.
-ashAlt = Duelo con el Regente de las Cenizas
-arcadeStoreAlt = Tienda web de TON Arcade con tres juegos
-arcadeGameAlt = Tráiler de Ora Blu, precio en TON y botón de compra
-arcadeProfileAlt = Perfil con saldo de la billetera y código QR para recibir TON
-socialTitle = Nuestras redes
-socialLead = Sigue los lanzamientos en Telegram, mira demos en Instagram o explora el código en GitHub.
-highlight_xTitle = Lo más destacado en X
-highlight_car = El primer auto de nuestro juego, modelado desde cero.
-highlight_model = Viper 1.5.38 descarga un modelo de lenguaje desde TON y lo ejecuta en tu dispositivo.
-highlight_email = Una nueva forma de entrar a Vipergram con tu correo a través de Turnkey.
-highlight_launch = Llega Vipergram con publicaciones en orden cronológico.
-highlight_browser = Apple aprobó Viper Browser en diez horas. Los sitios TON llegan al iPhone.
-highlight_agents = Así creamos Viper Messenger. Mira cómo nuestros agentes de IA trazan el mapa del proyecto.
-
-# Section links
-linkCopied = data-ok="Enlace copiado"
+b_ora_h = El teléfono de Ora Blu abrirá apps reales de TON.
+b_ora_p = Podrás abrir <a class="link" href="#vipergram-x">Viper Messenger</a>, <a class="link" href="#browser">Viper Browser</a> o <a class="link" href="#vipergram">Vipergram</a> en el teléfono del coche, por la misma red TON.
+b_ora_go = >Conduce en Ora Blu ↓</a>
+b_ora_alt = Dentro del coche en Ora Blu, de noche: el teléfono en la mano del piloto muestra vipermessenger.ton abierto en TON Browser
+b_back = data-f="">Volver</button>
+sb_p = Sitios TON, tu billetera y los plugins que elijas, en tu Mac. Las apps llegan a tu billetera con Viper Connect y cada pago espera tu aprobación.
+sb_na = Aún no está disponible para descargar.
+alt_sb = Viper Sandbox: la pantalla de inicio con barra de direcciones, apps integradas y una lista de sitios TON
+px_p = Dos relays entre tú y un sitio TON. El primero conoce tu dirección IP pero no el sitio. El segundo conoce el sitio pero no tu dirección IP. Si los operan personas distintas, ninguno puede unir ambos datos.
+px_gh = >Viper Proxy en GitHub</a>
+px_dev = Para desarrolladores: una librería en Go y relays que corres tú. No oculta el momento ni el tamaño del tráfico.
+relay_aria = Te conectas al relay 1, que conoce tu dirección IP; el relay 1 se conecta al relay 2, que conoce el sitio; el relay 2 llega al sitio TON
+r_you = >Tú</text>
+r_1 = >Relay 1</text>
+r_2 = >Relay 2</text>
+r_kip = >conoce tu IP</text>
+r_nsite = >no el sitio</text>
+r_ksite = >conoce el sitio</text>
+r_nip = >no tu IP</text>
+games_h = Ora Blu: derrapa en la noche nevada.
+games_lead = El primer juego de Viper Games. Encadena un derrape tras otro en una carretera nevada de noche, solo o con amigos.
+t1 = <li>Compra con TON, juega en el navegador</li>
+t2 = <li>Cada récord se verifica con la repetición</li>
+games_cta = >Sigue Ora Blu en Telegram</a>
+games_note = Gameplay real, sin sonido. Después llega Ash Crown, un RPG de acción.
+final_h = Empieza con una clave.
+final_lead = Descarga Viper Messenger y anota tus 24 palabras. Las mismas palabras te dan acceso a Vipergram.
+shipped = <h3 class="shipped-h">Lo más reciente</h3>
+sh1 = Viper 1.5.38 descarga un modelo de lenguaje desde TON y lo ejecuta en tu dispositivo.
+sh2 = Llega Vipergram, con un feed en orden cronológico.
+sh3 = Apple aprueba Viper Browser en diez horas. Los sitios TON llegan al iPhone.
+support1 = Preguntas, errores, falta una función: escribe a 
+support2 =  en Viper (Buscar → @support) o en 
+tagline = <p>Apps privadas en TON.</p>
+f_apps = <h3>Apps</h3>
+f_code = <h3>Código</h3>
+f_docs = >Documentación de Viper</a>
+f_brsrc = >Código de Viper Browser</a>
+f_priv = >Privacidad</a>
+f_terms = >Términos</a>
+alt_poster = El ojo de Viper en el centro de un anillo de apps de Viper en TON: un teléfono, un chip de IA, una cámara, una ventana de navegador, una caja con billetera, un auto y dos relays

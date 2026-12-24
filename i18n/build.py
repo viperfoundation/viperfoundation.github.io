@@ -6,7 +6,7 @@ It fills the <!--i18n:...--> blocks (hreflang links, language switcher, footer l
 line) in index.html and writes <dir>/index.html for every other language, swapping each
 English string from en.txt for its translation in <lang>.txt.
 """
-import os, re
+import hashlib, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://viperfoundation.io/"
@@ -20,15 +20,11 @@ if APP_L10N_SHIPPED:
     APP_LANGS = "English, Русский, Español, Українська, Português"
 # Languages the App Store description is localized in (Apple lookup API, 2026-11-19).
 STORE_LANGS = "English, Русский, Português (Brasil), Español (México), Українська"
-# Pages that use app screenshots in their own language: img/<folder>/iphone-*.jpg
+# Pages that use all four app screenshots in their own language: img/<folder>/iphone-*.jpg
 LOCAL_SHOTS = {"ru"}
-# Gallery on these pages: localized app screens in frames (screenshots-1.5.34/<locale>-l10n/) for
-# profile, chat, AI draft and notes -> img/<lang>/l10n-framed-*; Route and People Nearby have no
-# localized screen yet, so they stay English screens with translated headlines -> img/<lang>/framed-*.
-# The hero chat is the localized raw screen (img/<lang>/iphone-4-chat.jpg); the TON Drop radar stays English.
-FRAMED_SHOTS = {"es", "uk", "pt-br"}
-L10N_GALLERY = ("1-profile", "4-chat", "6-ai-draft", "8-notes")
-HERO_L10N = ("4-chat", "5-ai-answer", "6-ai-draft", "8-notes")
+# These have only the chat screen localized (img/<lang>/iphone-4-chat.jpg: the Messenger card and the screens strip);
+# profile, route and People Nearby stay English until localized raw screens exist.
+CHAT_ONLY = {"es", "uk", "pt-br"}
 # App Store storefront per page (all five carry the app: iTunes lookup, 2026-11-19).
 STOREFRONT = {"": "us", "ru": "ru", "pt-br": "br", "es": "mx", "uk": "ua"}
 GLOBE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
@@ -61,30 +57,19 @@ def page(template, en, t, folder, code):
         html = html.replace(en[k], t[k])
     html = html.replace('<html lang="en">', '<html lang="%s">' % code, 1)
     if folder:
-        for attr in ('src="', 'srcset="', 'poster="', 'href="', 'data-lottie="'):
-            for d in ("img/", "lotties/", "js/"):
+        for attr in ('src="', 'srcset="', 'poster="', 'href="', 'data-src="', 'data-phone="', 'data-desk="', 'url('):
+            for d in ("img/", "js/", "3d/", "lotties/"):
                 html = html.replace(attr + d, attr + up + d)
-    html = html.replace('"three": "./js/', '"three": "%sjs/' % (up or "./"))  # import map (js/devices3d.js resolves the rest itself)
+        html = re.sub(r'srcset="[^"]*"', lambda m: m.group(0).replace(", img/", ", " + up + "img/"), html)  # later srcset entries
     html = html.replace("apps.apple.com/us/app/", "apps.apple.com/%s/app/" % STOREFRONT[folder])
-    if folder in FRAMED_SHOTS:
-        g = '<figure><div class="phone"><img loading="lazy" src="../img/'
-        assert html.count(g + "iphone-") == 6
-        for n in L10N_GALLERY:
-            html = html.replace(g + "iphone-" + n, g + folder + "/l10n-framed-" + n)
-        html = html.replace(g + "iphone-", g + folder + "/framed-")
-        # Hero carousel: localized raw screens (screenshots-1.5.34/src/screens/<locale>-iphone-*.png at 600 px);
-        # People Nearby has no localized screen yet, so slide 2 stays English.
-        for n in HERO_L10N:
-            s = 'src="../img/iphone-%s.jpg"' % n  # also matches data-src (slides 2-5)
-            assert html.count(s) == 1, n  # only the hero uses these
-            html = html.replace(s, 'src="../img/%s/iphone-%s.jpg"' % (folder, n))
-    # Mac AI Chat screenshot in the page's language (replica: viper-marketing/appstore/mac-ai-chat-l10n/replica).
-    mac = 'src="%simg/en/mac-ai-chat' % up  # AI section and hero (-window.jpg)
-    assert html.count(mac) == 2
-    html = html.replace(mac, 'src="%simg/%s/mac-ai-chat' % (up, folder or "en"))
-    if folder == "ru":  # the original session is Russian: no "translated" line
-        html = html.replace('\n      <p class="note mac-tr"></p>', "")
-        assert "mac-tr" not in html
+    lang = folder or "en"
+    html = re.sub(r"([?&]ct=[a-z]+)-en\b", r"\1-" + lang, html)  # App Store campaign token: <placement>-<page language>
+    html = html.replace('img/og/og-en.jpg', 'img/og/og-%s.jpg' % lang)
+    html = html.replace('<meta property="og:url" content="%s">' % SITE, '<meta property="og:url" content="%s%s">' % (SITE, folder + "/" if folder else ""))
+    if folder in CHAT_ONLY:
+        chat = 'src="../img/iphone-4-chat.jpg"'
+        assert html.count(chat) == 2, folder
+        html = html.replace(chat, 'src="../img/%s/iphone-4-chat.jpg"' % folder)
     if folder in LOCAL_SHOTS:
         html = html.replace('src="../img/iphone-', 'src="../img/%s/iphone-' % folder)
     links = ['<link rel="canonical" href="%s%s">' % (SITE, folder + "/" if folder else "")]
@@ -103,7 +88,36 @@ def page(template, en, t, folder, code):
     return html
 
 
+def stamp_sw():
+    """sw.js VERSION = hash of the files it caches, so a deploy that changes any of them replaces the old cache."""
+    path = os.path.join(ROOT, "sw.js")
+    src = open(path, encoding="utf-8").read()
+    files = re.search(r"const ASSETS = \[(.*?)\]", src, re.S).group(1)
+    h = hashlib.sha256()
+    for f in re.findall(r'"([^"]+)"', files):
+        h.update(open(os.path.join(ROOT, f), "rb").read())
+    out = re.sub(r'const VERSION = "[^"]*";', 'const VERSION = "%s";' % h.hexdigest()[:12], src, count=1)
+    assert out != src or h.hexdigest()[:12] in src
+    open(path, "w", encoding="utf-8").write(out)
+
+
+def sitemap():
+    """robots.txt + sitemap.xml: the five landing pages (with their hreflang set), the blog and the legal pages."""
+    alt = "".join('<xhtml:link rel="alternate" hreflang="%s" href="%s%s"/>' % (c, SITE, f + "/" if f else "") for _, f, c in LANGS)
+    alt += '<xhtml:link rel="alternate" hreflang="x-default" href="%s"/>' % SITE
+    urls = ["<url><loc>%s%s</loc>%s</url>" % (SITE, f + "/" if f else "", alt) for _, f, _ in LANGS]
+    pages = ["blog/"] + sorted("blog/" + n for n in os.listdir(os.path.join(ROOT, "blog")) if n.endswith(".html") and n != "index.html")
+    pages += [d + "/" for d in ("privacy", "terms", "support", "browser/privacy", "vipergram/privacy") if os.path.exists(os.path.join(ROOT, d, "index.html"))]
+    urls += ["<url><loc>%s%s</loc></url>" % (SITE, p) for p in pages]
+    open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n")
+    open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8").write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE)
+
+
 def main():
+    stamp_sw()
+    sitemap()
     en = load("en")
     path = os.path.join(ROOT, "index.html")
     template = open(path, encoding="utf-8").read()

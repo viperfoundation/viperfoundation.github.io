@@ -1,7 +1,12 @@
 // Viper Browser showcase: a laptop and a phone (Blender models, 3d/devices.glb) with live pages on their screens.
 // The screens are real DOM (iframes of 3d/os/mac.html and 3d/os/iphone.html) placed with CSS3DRenderer behind a
 // transparent WebGL canvas; the screen meshes punch holes in the canvas so the pages show through and take clicks.
-// Loads only when the stage nears the viewport; reduced motion or no WebGL keeps the static poster image.
+// The page imports the bundle (js/devices3d.min.js, i18n/build-3d.sh) when the stage nears the viewport; it starts when
+// the stage is on screen. Reduced motion or no WebGL keeps the static poster image.
+import * as THREE from "three";
+import { GLTFLoader } from "./three-0.187.0/examples/jsm/loaders/GLTFLoader.js";
+import { CSS3DRenderer, CSS3DObject } from "./three-0.187.0/examples/jsm/renderers/CSS3DRenderer.js";
+import { RoomEnvironment } from "./three-0.187.0/examples/jsm/environments/RoomEnvironment.js";
 const stage = document.getElementById("d3");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const gl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
@@ -12,10 +17,6 @@ if (stage && !still && gl && "IntersectionObserver" in window) {
 }
 
 async function start() {
-  const THREE = await import("three");
-  const { GLTFLoader } = await import("./three-0.187.0/examples/jsm/loaders/GLTFLoader.js");
-  const { CSS3DRenderer, CSS3DObject } = await import("./three-0.187.0/examples/jsm/renderers/CSS3DRenderer.js");
-  const { RoomEnvironment } = await import("./three-0.187.0/examples/jsm/environments/RoomEnvironment.js");
   const here = (p) => new URL(p, import.meta.url).href;
   const hl = (document.documentElement.lang || "en").toLowerCase(), lang = hl.startsWith("pt") ? "pt-br" : hl.slice(0, 2); // en|ru|uk|es|pt-br
   const gltf = await new GLTFLoader().loadAsync(here("../3d/devices.glb"));
