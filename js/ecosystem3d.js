@@ -178,6 +178,20 @@ async function start() {
       const h = exact ? ray.intersectObject(n.o, true)[0]?.distance : ray.ray.origin.distanceTo(n.c); // a finger: the product itself
       if (h < d) { d = h; best = n; }
     }
+    if (best || !exact) return best;
+    // A finger missed every product: the nearest one whose drawn box on screen is within 22 px (the car at the back is ~33 px tall)
+    d = 22;
+    for (const n of nodes) {
+      box.setFromObject(n.o);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let k = 0; k < 8; k++) {
+        v.set(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).project(camera);
+        const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      const g = Math.hypot(Math.max(x0 - e.clientX, 0, e.clientX - x1), Math.max(y0 - e.clientY, 0, e.clientY - y1));
+      if (g < d) { d = g; best = n; }
+    }
     return best;
   }
   // Drag spins the ring; on release it keeps the throw and slows down slowly (TAU), back to the idle orbit.

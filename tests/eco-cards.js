@@ -117,6 +117,23 @@ async function clickAll(p, name) {
         need(await tapAll(p, name, false), name, 5);
       });
     }
+    { // a finger just off a small product still opens it (the car at the back of the ring, about 80x33 px); empty space opens nothing
+      const name = "tablet touch near the car 1180x820";
+      await run(name, { viewport: { width: 1180, height: 820 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, "?eco-test", async (p) => {
+        const car = await p.evaluate(async () => {
+          const st = document.getElementById("eco"), T = st.ecoTest, cam = T.camera, n = T.nodes.find((n) => n.card.querySelector("b")?.textContent === "Viper Games");
+          T.turn(2.356); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const cv = st.querySelector("canvas").getBoundingClientRect(), v = n.c.clone().project(cam);
+          return [cv.left + (v.x + 1) / 2 * cv.width, cv.top + (1 - v.y) / 2 * cv.height];
+        });
+        await p.touchscreen.tap(car[0], car[1] + 30); await p.waitForTimeout(200); // the car's mesh ends ~17 px below its centre here
+        assert.equal((await state(p)).name, "Viper Games", `${name}: a tap 30 px below the car's centre opened ${(await state(p)).name}`);
+        await p.keyboard.press("Escape"); await p.waitForTimeout(100);
+        const s = await stage(p);
+        await p.touchscreen.tap(s.left + 30, s.top + 30); await p.waitForTimeout(200);
+        assert.equal((await state(p)).tip, null, `${name}: a tap on empty space opened ${(await state(p)).name}`);
+      });
+    }
     for (const motion of ["no-preference", "reduce"]) {
       const name = `desktop ${motion} 1440x900`;
       await run(name, { viewport: { width: 1440, height: 900 }, reducedMotion: motion }, "", async (p) => need(await clickAll(p, name), name, 5));
