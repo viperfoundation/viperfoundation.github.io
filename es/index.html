@@ -151,7 +151,7 @@ html:not([lang=en]) .hero h1{font-size:clamp(36px,4vw,66px)}
   .eco{position:relative;top:auto;bottom:auto;left:auto;right:auto;aspect-ratio:9/10} /* a child of the full-bleed hero, not of .wrap: no negative margin */
   .eco-lot,.eco-pic,.eco-gl{-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 22%);mask-image:linear-gradient(0deg,transparent 0,#000 22%);-webkit-mask-composite:source-over;mask-composite:add}
   .hero .wrap{pointer-events:auto}
-  .hero-copy{padding:0 0 40px;margin-top:-24px;position:relative} /* the front product ends just above the headline (3d/hero-check.mjs) */
+  .hero-copy{padding:0 0 40px;margin-top:8px;position:relative} /* the stage starts under the header and the front product reaches its faded bottom edge: the headline starts below it (3d/hero-check.mjs) */
   .hero .ctas .btn.primary{flex:1 1 100%}
 }
 @media (max-width:820px){.eco-gl{left:0;width:100%}}

@@ -11,6 +11,8 @@ const assert = require("assert");
 const base = process.argv[2] || "http://127.0.0.1:8000/";
 const LANGS = ["", "ru/", "uk/", "es/", "pt-br/"];
 
+// Taps at most a finger apart: on the iPad stage (650x755) 1/11 x 1/14 of it is 59x54 px, wider than the car at the back (about 80x33).
+const PITCH = 36;
 const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 const state = (p) => p.evaluate(() => {
   const r = (e) => e && e.getBoundingClientRect().toJSON();
@@ -35,8 +37,8 @@ function checkOpen(s, s0, name, phone) {
 // Tap across the stage; every product that answers gets checked and closed again. Returns the names seen.
 async function tapAll(p, name, phone = true) {
   const s = await stage(p), s0 = await state(p), seen = new Set();
-  for (let y = s.top + 0.1 * s.height; y < s.top + 0.9 * s.height; y += s.height / 14)
-    for (let x = s.left + 0.04 * s.width; x < s.right; x += s.width / 11) {
+  for (let y = s.top + 0.1 * s.height; y < s.top + 0.9 * s.height; y += Math.min(s.height / 14, PITCH))
+    for (let x = s.left + 0.04 * s.width; x < s.right; x += Math.min(s.width / 11, PITCH)) {
       await p.touchscreen.tap(x, y); await p.waitForTimeout(120);
       const st = await state(p);
       if (!st.tip) continue;
@@ -48,8 +50,8 @@ async function tapAll(p, name, phone = true) {
 
 async function openOne(p) { // a tap that opens some card
   const s = await stage(p);
-  for (let y = s.top + 0.1 * s.height; y < s.top + 0.9 * s.height; y += s.height / 14)
-    for (let x = s.left + 0.04 * s.width; x < s.right; x += s.width / 11) {
+  for (let y = s.top + 0.1 * s.height; y < s.top + 0.9 * s.height; y += Math.min(s.height / 14, PITCH))
+    for (let x = s.left + 0.04 * s.width; x < s.right; x += Math.min(s.width / 11, PITCH)) {
       await p.touchscreen.tap(x, y); await p.waitForTimeout(120);
       if ((await state(p)).tip) return true;
     }

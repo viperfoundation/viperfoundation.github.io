@@ -77,11 +77,11 @@ for (const [w, h] of process.env.NODESK ? [] : desk) for (const l of langs) {
 await cb.close();
 
 const wb = await webkit.launch();
-for (const [w, h] of process.env.NOPHONE ? [] : [[390, 844], [430, 932]]) for (const l of ["", "ru/"]) {
+for (const [w, h] of process.env.NOPHONE ? [] : [[390, 844], [430, 932]]) for (const l of langs) {
   const ctx = await wb.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   await page.goto(`${base}/${l}?eco-test`, { waitUntil: "load" });
-  await run(page, `${l.replace("/", "") || "en"}-${w}x${h}`, true, true);
+  await run(page, `${l.replace("/", "") || "en"}-${w}x${h}`, l === "" || l === "ru/", true);
   await ctx.close();
 }
 await wb.close();
