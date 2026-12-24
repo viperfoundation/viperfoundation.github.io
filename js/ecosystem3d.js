@@ -1,7 +1,7 @@
 // Hero ecosystem, live: the Viper eye in the middle, one Blender model per product (3d/ecosystem.glb, made by
 // 3d/ecosystem.py) circling it on a ring that stands for TON, each tied to the eye by a light link. Comic look: toon
 // shading in three flat bands and an ink outline (inverted hull, constant width on screen).
-// Hover or tap a product: its card from the list under the stage shows next to it; hovering or focusing a card in the
+// Hover lights a product; a click or tap opens its card (a copy of its card from the list under the stage) next to it; hovering or focusing a card in the
 // list lights up its product. Product names and texts come from those cards, so this file has no strings.
 // The page imports the bundle (js/ecosystem3d.min.js, i18n/build-3d.sh) after its first paint, only with WebGL and
 // motion allowed; until the first live frame the poster stands in (img/ecosystem/eco-*.webp, the same camera and the
@@ -280,7 +280,8 @@ async function start() {
     }
     const tw = tip.offsetWidth, th = tip.offsetHeight, [, top] = above(0.75), [, bot] = above(-0.55);
     const d = 0.7 * hot.k * (w / 1080) * 90, [ex, ey] = toStage(core.position), er = Math.min(w, h) * 0.14;
-    const fitIn = (l, t) => [Math.max(w * 0.12, Math.min(w - 12 - tw, l)), Math.max(12, Math.min(h - 12 - th, t))]; // clear of the faded edge under the headline
+    const hb = Math.max(12, (head ? head.getBoundingClientRect().bottom : 0) - sr.top + 12); // the stage starts under the sticky header
+    const fitIn = (l, t) => [Math.max(w * 0.12, Math.min(w - 12 - tw, l)), Math.max(hb, Math.min(h - 12 - th, t))]; // clear of the faded edge under the headline, below the header
     const over = (l, t, x0, y0, x1, y1) => Math.max(0, Math.min(l + tw, x1) - Math.max(l, x0)) * Math.max(0, Math.min(t + th, y1) - Math.max(t, y0));
     let best = null;
     for (const [l, t] of [[cx + d, cy - th / 2], [cx - d - tw, cy - th / 2], [cx - tw / 2, top - th - 8], [cx - tw / 2, bot + 8]]) {

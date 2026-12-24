@@ -2,7 +2,7 @@
 // each tied to the eye by a light link. A Lottie (lotties/eco/eco-wide.json, eco-tall.json for phones) played by
 // lottie_light (svg renderer). The Lottie is generated from the 3D scene (3d/ecosystem.glb) by vf-rebuild/tools/eco-lottie:
 // every product's path and size are the scene's own, projected per frame, and each object is traced from its 3D render.
-// Hover or tap a product: its card from the list under the stage shows next to it; hovering or focusing a card in the
+// Hover lights a product; a click or tap opens its card (a copy of its card from the list under the stage) next to it; hovering or focusing a card in the
 // list lights up its product. Product names and texts come from those cards, so this file has no strings.
 // Until the first frame the poster stands in: img/ecosystem/eco-*.webp is this Lottie's frame 0 (tools/poster.mjs).
 // Reduced motion: the Lottie stays on frame 0 (the poster) and only the cards respond.
@@ -106,7 +106,8 @@ async function start() {
     // beside, above or below the product: the spot inside the stage that covers neither the eye nor the product
     const tw = tip.offsetWidth, th = tip.offsetHeight, [cx, cy] = pos(hot), [, top] = pos(hot, 0.75), [, bot] = pos(hot, -0.55);
     const d = 0.7 * hot.k * (w / 1080) * 90, [ex, ey] = toStage(...vf.core), er = Math.min(w, h) * 0.14;
-    const fitIn = (l, t) => [Math.max(w * 0.12, Math.min(w - 12 - tw, l)), Math.max(12, Math.min(h - 12 - th, t))]; // clear of the faded edge under the headline
+    const hb = Math.max(12, (head ? head.getBoundingClientRect().bottom : 0) - stage.getBoundingClientRect().top + 12); // the stage starts under the sticky header
+    const fitIn = (l, t) => [Math.max(w * 0.12, Math.min(w - 12 - tw, l)), Math.max(hb, Math.min(h - 12 - th, t))]; // clear of the faded edge under the headline, below the header
     const over = (l, t, x0, y0, x1, y1) => Math.max(0, Math.min(l + tw, x1) - Math.max(l, x0)) * Math.max(0, Math.min(t + th, y1) - Math.max(t, y0));
     let best = null;
     for (const [l, t] of [[cx + d, cy - th / 2], [cx - d - tw, cy - th / 2], [cx - tw / 2, top - th - 8], [cx - tw / 2, bot + 8]]) {
@@ -132,7 +133,7 @@ async function start() {
     const r = stage.getBoundingClientRect(), inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     if (!inside && !tip) return; // a card in the list may be lighting its product
     const n = inside ? pick(e) : null;
-    if (n !== hot) show(n, true);
+    if (n !== hot) show(n, false); // hover only lights the product and stops the ring; the card opens on a click (as in the 3D scene)
   });
   addEventListener("pointerup", (e) => {
     if (x0 === null) return;
@@ -147,7 +148,6 @@ async function start() {
       addEventListener("click", (c) => { if (c.target.closest?.(".eco-tip, .eco-x")) { c.preventDefault(); c.stopPropagation(); } ac.abort(); }, { capture: true, signal: ac.signal });
     }
 
-    if (e.pointerType === "mouse" && n) { n.card.click(); return; } // the card is already showing: go where it points
     pinned = !!n; show(n, true);
   });
   addEventListener("pointercancel", () => { if (x0 === null) return; x0 = null; stage.classList.remove("drag"); run(); }); // the page took the touch (a scroll): no tap, no stale drag
@@ -155,7 +155,7 @@ async function start() {
     if (tip && e.pointerType !== "mouse" && !stage.contains(e.target)) { pinned = false; show(null); }
   });
   addEventListener("scroll", () => { if (tip && small) place(); }, { passive: true }); // the sheet stays clear of the header
-  stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned) show(null); });
+  stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned && !e.relatedTarget?.closest?.(".eco-tip")) show(null); }); // onto the card is not leaving
   nodes.forEach((n) => {
     const on = () => { pinned = false; show(n, false); }, off = () => { if (hot === n && !tip) show(null); };
     n.card.addEventListener("mouseenter", on); n.card.addEventListener("focus", on);
