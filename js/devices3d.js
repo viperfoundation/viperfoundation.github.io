@@ -92,7 +92,11 @@ async function start() {
   // Touch screens get the best 2D (affine) fit of the projected corners instead: phone in-app WebKit drew the 3D pages
   // mirrored and skewed, and a 2D matrix draws the same everywhere. The perspective it drops is under 1 px per corner
   // on a 390 px phone (3.4 px at one corner for a three-corner fit, measured 2026-12-24).
-  const flip = new THREE.Matrix4().makeScale(1, -1, 1), pm = new THREE.Matrix4(), flat = matchMedia("(pointer: coarse)").matches;
+  // Desktop WebKit gets it too: without GPU compositing (headless) it dropped the perspective and drew the pages small at
+  // the stage's top left, and no API tells it from GPU Safari, which draws the 3D right. The fit costs up to 2.7 px at
+  // rest and 16 px at the far end of a drag on a 500 px laptop screen (Chromium, measured 2026-12-24).
+  const ua = navigator.userAgent, webkit = /AppleWebKit/.test(ua) && !/Chrom|Android/.test(ua);
+  const flip = new THREE.Matrix4().makeScale(1, -1, 1), pm = new THREE.Matrix4(), flat = webkit || matchMedia("(pointer: coarse)").matches;
   const pc = [0, 1, 2, 3].map(() => new THREE.Vector3());
   let vw = 1, vh = 1; // stage size, set in fit()
   function place(s) {
