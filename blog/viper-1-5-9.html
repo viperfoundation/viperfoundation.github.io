@@ -18,7 +18,7 @@
   <nav><a href="../blog/" aria-current=page>Blog</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
 </div></header>
 <main><div class="wrap">
-<p class="meta"><span class="tag">Release notes</span> · July 9, 2026 · Updated for Viper 1.5.34</p>
+<p class="meta">July 9, 2026 · <span class="tag">Release notes</span> · Updated for Viper 1.5.34</p>
 <h1>Viper 1.5.9 — Ephemeral Relay, Local Contacts &amp; Persistent P2P History</h1>
 <div class="box updated"><h2>Updated for Viper 1.5.34 (November 19, 2026)</h2><p class="muted">What changed since this post. Where the post and the app differ, the app is right.</p><ul><li>Still true: the relay keeps a message only until it is delivered, then deletes it, and keeps no history. Chats are stored on your device, encrypted.</li><li><b>Correction:</b> the contact list is kept on your device, encrypted, but the app still sends each contact you add to the relay (your public key → their public key, with the name encrypted to you). So the relay does see who your contacts are.</li><li>New since: Encrypted Chat Backup (Settings → Security and Data) to take chats to a new phone.</li></ul></div>
 <p>Viper 1.5.9 is a privacy-focused release: messages leave the server as soon as they reach you, contacts never leave your device, and P2P history now survives app restarts.</p>

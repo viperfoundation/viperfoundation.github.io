@@ -18,7 +18,7 @@
   <nav><a href="../blog/" aria-current=page>Blog</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
 </div></header>
 <main><div class="wrap">
-<p class="meta"><span class="tag">Posts</span> · June 1, 2026</p>
+<p class="meta">June 1, 2026 · <span class="tag">Posts</span></p>
 <h1>What the Heck is TON</h1>
 <p>The Open Network (TON) was designed by Nikolai Durov and the TON Core team. It's simultaneously a blockchain platform and a full peer-to-peer network with its own transport, storage, proxy layer, naming system, and payments. The whitepaper describes TON as a massive distributed "supercomputer" capable of handling millions of transactions per second and hosting arbitrary services — blockchain-related or not.</p>
 <p>The key insight about TON's architecture: <strong>the network comes first, not the blockchain.</strong> The foundation is the network layer (ADNL and the DHT, RLDP, overlays built on top of it), and the blockchain is assembled <em>on top of it</em> — as one service among many, alongside Storage, Proxy, DNS, Services, and Payments. The blockchain physically depends on the network: blocks propagate through it, transaction candidates are gathered via it, validators are discovered through it. Without ADNL/DHT/RLDP, there is no blockchain.</p>
