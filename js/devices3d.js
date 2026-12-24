@@ -135,7 +135,7 @@ async function start() {
   function setFocus(f) {
     focus = f;
     mac.box.style.pointerEvents = f === "mac" ? "auto" : "none"; ios.box.style.pointerEvents = f === "ios" ? "auto" : "none"; // far mode: taps reach the stage
-    if (f) yawTo = pitchTo = 0;
+    if (f) { yawTo = pitchTo = 0; stage.scrollIntoView({ block: "nearest" }); } // the whole stage below the sticky header (html scroll-padding-top), so the focused screen is not cut off
     syncBar(); fit();
   }
   fbtns.forEach((b) => b.addEventListener("click", () => setFocus(b.dataset.f || null)));

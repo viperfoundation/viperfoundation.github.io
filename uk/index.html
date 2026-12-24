@@ -37,7 +37,7 @@
 <link rel="alternate" hreflang="x-default" href="https://viperfoundation.io/">
 <!--/i18n:links-->
 <script>
-  // Old SPA links (/landing, /tds) come back from 404.html as /?/path: show the home page.
+  // Old links of the form /?/path (the former 404.html redirect of /landing, /tds): show the home page.
   (function (l) {
     if (l.search && l.search[1] === "/") window.history.replaceState(null, "", l.pathname + l.hash);
   })(window.location);
@@ -210,8 +210,10 @@ html:not([lang=en]) .hero h1{font-size:clamp(36px,4vw,66px)}
 .peek{position:absolute;right:28px;bottom:-150px;width:210px;border-radius:30px 30px 0 0;overflow:hidden;border:1px solid var(--line-strong);box-shadow:0 30px 60px rgba(0,0,0,.5);rotate:-4deg;transition:translate .35s var(--ease)}
 .card.big:is(:hover,:focus-visible,.on) .peek{translate:0 -10px}
 .card.big .go{position:relative;z-index:1}
+.card.big .txt{padding-right:240px} /* the text never sits under the tilted phone: .peek is 210px at right 28px and leans ~16px left */
 .card.play{overflow:hidden;background:linear-gradient(90deg,var(--surface) 30%,rgba(15,22,19,.55)),url(../img/showcase/ora-poster.webp) right center/cover,var(--surface)}
-@media (max-width:1024px){.peek{width:170px;bottom:-110px}}
+@media (max-width:1024px){.peek{width:170px;bottom:-110px}.card.big .txt{padding-right:200px}}
+@media (max-width:640px){.card.big .txt{padding-right:0}} /* no phone there */
 .bento.talk{grid-template-rows:auto auto}
 @media (max-width:1024px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bento.two{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:span 2}
@@ -227,7 +229,7 @@ html:not([lang=en]) .hero h1{font-size:clamp(36px,4vw,66px)}
 .pillar svg{width:26px;height:26px;stroke:var(--signal);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:16px}
 @media (max-width:1024px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.pillars{grid-template-columns:1fr;gap:18px;margin-bottom:36px}.pillar{padding:0;border:0;background:none;display:grid;grid-template-columns:26px 1fr;gap:4px 14px}.pillar svg{grid-row:span 2;margin:2px 0 0}.pillar h3{margin:0;font-size:18px}}
-.screens{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px var(--m) 24px;margin:0 calc(-1*var(--m));scrollbar-width:none}
+.screens{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px var(--m) 24px;scroll-padding-inline:var(--m);margin:0 calc(-1*var(--m));scrollbar-width:none} /* scroll-padding: snapping keeps the gutter */
 .screens::-webkit-scrollbar{display:none}
 .screens figure{margin:0;flex:0 0 min(240px,45vw);scroll-snap-align:start}
 .phone{border-radius:32px;overflow:hidden;border:1px solid var(--line-strong);background:#000;box-shadow:0 24px 50px rgba(0,0,0,.45)}
@@ -262,6 +264,7 @@ html:not([lang=en]) .hero h1{font-size:clamp(36px,4vw,66px)}
 .d3-screen iframe{display:block;border:0;opacity:0;transition:opacity .8s}
 .d3-screen.on{pointer-events:auto}.d3-screen.on iframe{opacity:1}
 .d3-f[hidden]{display:none}
+.d3-btns{display:flex;gap:12px} /* the focus buttons wrap together, never one by one */
 .d3-bar{display:flex;gap:12px 18px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:40px;font-size:14px;color:var(--text-3);text-align:center}
 .btn.small{min-height:36px;padding:6px 16px;font-size:14px}
 @media (max-width:820px){.d3{aspect-ratio:4/3}}
@@ -545,9 +548,9 @@ footer p+p{margin-top:6px}
         </div>
         <div class="d3-bar">
           <span>Потягніть, щоб повернути. Екрани живі: відкрийте застосунки з Dock і з початкового екрана. Це відтворення для цієї сторінки; справжні застосунки в App Store.</span>
-          <button class="btn ghost small d3-f" type="button" hidden data-f="mac">MacBook</button>
+          <span class="d3-btns"><button class="btn ghost small d3-f" type="button" hidden data-f="mac">MacBook</button>
           <button class="btn ghost small d3-f" type="button" hidden data-f="ios">iPhone</button>
-          <button class="btn ghost small d3-f" type="button" hidden data-f="">Назад</button>
+          <button class="btn ghost small d3-f" type="button" hidden data-f="">Назад</button></span>
         </div>
         <div class="ora-phone">
           <img loading="lazy" src="../img/showcase/ora-phone-ton-apps-900.webp" srcset="../img/showcase/ora-phone-ton-apps-900.webp 900w, ../img/showcase/ora-phone-ton-apps.webp 1800w" sizes="(max-width:900px) calc(100vw - 40px), 600px" alt="Ніч, салон машини в Ora Blu: у руці водія телефон, у TON Browser відкрито vipermessenger.ton" width="1800" height="1200">

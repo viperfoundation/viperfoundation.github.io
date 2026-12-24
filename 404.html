@@ -1,33 +1,46 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <script>
-      (function (l) {
-        var pathSegmentsToKeep = 0;
-        var target =
-          l.protocol +
-          "//" +
-          l.hostname +
-          (l.port ? ":" + l.port : "") +
-          l.pathname
-            .split("/")
-            .slice(0, pathSegmentsToKeep + 1)
-            .join("/") +
-          "/?/" +
-          l.pathname
-            .slice(1)
-            .split("/")
-            .slice(pathSegmentsToKeep)
-            .join("/")
-            .replace(/~/g, "~0")
-            .replace(/\//g, "~1") +
-          (l.search ? "&" + l.search.slice(1).replace(/&/g, "~and~") : "") +
-          l.hash;
-
-        l.replace(target);
-      })(window.location);
-    </script>
-  </head>
-  <body></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found · Viper</title>
+<meta name="color-scheme" content="light dark">
+<script>
+  // The old one-page app's routes (/landing, /tds) still have links out there: send them to the home page.
+  if (/^\/(landing|tds)\/?$/i.test(location.pathname)) location.replace("/" + location.hash);
+</script>
+<link rel="icon" type="image/png" href="/img/viper-eye-64.png">
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="/" data-home><img src="/img/viper-eye-64.png" alt="" width="28" height="28"><span>Viper</span></a>
+  <nav><a href="/blog/">Blog</a></nav>
+</div></header>
+<main><div class="wrap">
+<h1 id="t">Page not found</h1>
+<p id="p">This page does not exist or has moved.</p>
+<p><a href="/" id="a" data-home>Go to the home page</a></p>
+</div></main>
+<script>
+  // GitHub Pages serves this file for every missing path: answer in the language of the folder it was asked under.
+  (function () {
+    var t = {
+      ru: ["Страница не найдена", "Такой страницы нет, или она переехала.", "На главную"],
+      uk: ["Сторінку не знайдено", "Такої сторінки немає, або її перенесено.", "На головну"],
+      es: ["Página no encontrada", "Esta página no existe o se ha movido.", "Ir al inicio"],
+      "pt-br": ["Página não encontrada", "Esta página não existe ou foi movida.", "Ir para a página inicial"]
+    };
+    var l = location.pathname.split("/")[1].toLowerCase(), s = t[l];
+    if (!s) return;
+    document.documentElement.lang = l === "pt-br" ? "pt-BR" : l;
+    document.title = s[0] + " · Viper";
+    document.getElementById("t").textContent = s[0];
+    document.getElementById("p").textContent = s[1];
+    document.getElementById("a").textContent = s[2];
+    document.querySelectorAll("[data-home]").forEach(function (a) { a.href = "/" + l + "/"; });
+  })();
+</script>
+</body>
 </html>
