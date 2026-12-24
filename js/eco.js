@@ -122,7 +122,9 @@ async function start() {
   const pick = (e) => { const els = document.elementsFromPoint(e.clientX, e.clientY); return nodes.find((n) => n.g.some((g) => els.some((el) => g.contains(el)))) || null; };
   // Drag sideways turns the ring (scrubs the loop: 3.44 frames per px = the 3D page's 0.006 rad per px).
   let x0 = null, y0 = 0, t0 = 0, f0 = 0, moved = false;
-  stage.addEventListener("pointerdown", (e) => { if (e.target.closest(".eco-tip, .eco-x")) return; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); f0 = anim.currentFrame; moved = false; });
+  // A press on a product counts even where the headline's box lies over the scene (the car on desktop): anything but a control.
+  const sceneHit = (e) => stage.contains(e.target) || (!e.target.closest("a, button, input, textarea, select, summary, label, .eco-tips") && !!pick(e));
+  addEventListener("pointerdown", (e) => { if (e.target.closest(".eco-tip, .eco-x") || !sceneHit(e)) return; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); f0 = anim.currentFrame; moved = false; });
   addEventListener("pointermove", (e) => {
     if (x0 !== null) {
       const dx = e.clientX - x0;
@@ -152,7 +154,7 @@ async function start() {
   });
   addEventListener("pointercancel", () => { if (x0 === null) return; x0 = null; stage.classList.remove("drag"); run(); }); // the page took the touch (a scroll): no tap, no stale drag
   addEventListener("pointerdown", (e) => { // a tap off the stage closes the card (a mouse keeps the desktop behaviour)
-    if (tip && e.pointerType !== "mouse" && !stage.contains(e.target)) { pinned = false; show(null); }
+    if (tip && e.pointerType !== "mouse" && !sceneHit(e)) { pinned = false; show(null); }
   });
   addEventListener("scroll", () => { if (tip && small) place(); }, { passive: true }); // the sheet stays clear of the header
   stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned && !e.relatedTarget?.closest?.(".eco-tip")) show(null); }); // onto the card is not leaving

@@ -184,8 +184,10 @@ async function start() {
   let spin = 0, spinTo = 0, x0 = null, s0 = 0, moved = false, vel = 0, lastX = 0, lastT = 0;
   const TAU = 2.5, VMAX = 3;
   let y0 = 0, t0 = 0;
-  stage.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".eco-tip")) return;
+  // A press on a product counts even where the headline's box lies over the scene (the car on desktop): anything but a control.
+  const sceneHit = (e) => stage.contains(e.target) || (!e.target.closest("a, button, input, textarea, select, summary, label, .eco-tips") && !!pick(e, e.pointerType !== "mouse"));
+  addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".eco-tip") || !sceneHit(e)) return;
     x0 = lastX = e.clientX; y0 = e.clientY; t0 = lastT = gT = performance.now(); s0 = spinTo; moved = false; vel = 0;
     grab = pick(e); if (grab) { grab.w.set(0, 0, 0); sphereDir(e, gP0); gPrev.copy(gP0); gQ0.copy(grab.q); }
   });
@@ -230,7 +232,7 @@ async function start() {
   });
   addEventListener("pointercancel", () => { x0 = null; grab = null; stage.classList.remove("drag"); }); // the page took the touch (a scroll): no tap, no stale drag
   addEventListener("pointerdown", (e) => { // a tap anywhere off the stage and off the card closes it (a mouse keeps the desktop behaviour)
-    if (tip && e.pointerType !== "mouse" && !stage.contains(e.target) && !e.target.closest(".eco-tips")) { pinned = false; show(null); }
+    if (tip && e.pointerType !== "mouse" && !sceneHit(e) && !e.target.closest(".eco-tips")) { pinned = false; show(null); }
   });
   stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned && !e.relatedTarget?.closest?.(".eco-tip")) show(null); }); // onto the card is not leaving
   nodes.forEach((n) => {
